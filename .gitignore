@@ -14,3 +14,5 @@ ultimate-tictactoe/research/nn/logs
 ultimate-tictactoe/research/nn/wasm/*.wasm
 **/target
 **/target-*
+web/test-results
+web/playwright-report

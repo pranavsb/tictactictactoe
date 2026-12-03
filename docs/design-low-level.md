@@ -27,11 +27,12 @@ scripts/
   emulator/Dockerfile         Builds the emulator image
   local-test.sh               Server end-to-end test
   emulator-deploy-test.sh     Deploys all CDK stacks into the emulator
-web/                          (Designed) Preact app
+crates/engine-wasm/            WASM bindings for the browser
+web/                          Preact app (src/, e2e/ browser tests)
 docs/                         These documents
 ```
 
-## 2. Engine — **Built** (rules), **Designed** (computer players)
+## 2. Engine — **Built**
 
 ### 2.1 Coordinates
 
@@ -87,7 +88,9 @@ The forced board is stored as the cell, not checked at once. `forced_board()` re
 
 Public API: `Board::new`, `turn`, `outcome`, `forced_board`, `is_legal`, `play`, `from_moves`. `from_moves` replays a move list and reports the index of the first bad move. The server uses it to rebuild a game from storage.
 
-### 2.4 Computer players — **Designed** (prototype measured)
+### 2.4 Computer players — **Built** (`crates/engine/src/ai.rs`)
+
+Search nodes are capped at 1.5M (20 bytes each, about 30 MB) so a phone tab stays safe; after the cap the search keeps running without growing the tree.
 
 All four live in the engine crate behind one function: `choose_move(board, level, time_budget, seed) -> u8`.
 
@@ -338,7 +341,7 @@ Passed with `-c key=value`:
 - The provider ARN is built from its URL rather than read with `Ref`. That gives the same value on AWS, and it works around AWS Emulator returning a different ID for `Ref`.
 - An AWS account can hold only one GitHub OIDC provider. If one exists, import it instead.
 
-## 7. Web app — **Designed**
+## 7. Web app — **Built** (online moves, rejoin, forfeit and rematch wait on the server)
 
 | Item | Choice |
 |---|---|

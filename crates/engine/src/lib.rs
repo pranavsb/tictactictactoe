@@ -5,11 +5,13 @@
 //!
 //! A move is `board * 9 + cell`, both 0..=8, numbered left to right, top to bottom.
 
-const LINES: [u16; 8] = [0x007, 0x038, 0x1C0, 0x049, 0x092, 0x124, 0x111, 0x054];
-const FULL: u16 = 0x1FF;
+pub mod ai;
+
+pub(crate) const LINES: [u16; 8] = [0x007, 0x038, 0x1C0, 0x049, 0x092, 0x124, 0x111, 0x054];
+pub(crate) const FULL: u16 = 0x1FF;
 
 #[inline]
-fn has_line(mask: u16) -> bool {
+pub(crate) fn has_line(mask: u16) -> bool {
     LINES.iter().any(|&l| mask & l == l)
 }
 
@@ -26,7 +28,7 @@ impl Player {
             Player::O => Player::X,
         }
     }
-    fn idx(self) -> usize {
+    pub(crate) fn idx(self) -> usize {
         self as usize
     }
 }
@@ -48,12 +50,12 @@ pub enum MoveError {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Board {
-    cells: [[u16; 9]; 2],
-    won: [u16; 2],
-    closed: u16,
-    forced: Option<u8>,
-    turn: Player,
-    outcome: Outcome,
+    pub(crate) cells: [[u16; 9]; 2],
+    pub(crate) won: [u16; 2],
+    pub(crate) closed: u16,
+    pub(crate) forced: Option<u8>,
+    pub(crate) turn: Player,
+    pub(crate) outcome: Outcome,
 }
 
 impl Default for Board {
@@ -111,8 +113,58 @@ impl Board {
         Ok(())
     }
 
+    /// Writes every legal move into `out` and returns how many there are.
+    pub fn legal_moves(&self, out: &mut [u8; 81]) -> usize {
+        if self.outcome != Outcome::Ongoing {
+            return 0;
+        }
+        let boards = match self.forced_board() {
+            Some(f) => 1u16 << f,
+            None => !self.closed & FULL,
+        };
+        let mut n = 0;
+        let mut bs = boards;
+        while bs != 0 {
+            let b = bs.trailing_zeros() as usize;
+            bs &= bs - 1;
+            let mut free = !(self.cells[0][b] | self.cells[1][b]) & FULL;
+            while free != 0 {
+                out[n] = (b * 9) as u8 + free.trailing_zeros() as u8;
+                n += 1;
+                free &= free - 1;
+            }
+        }
+        n
+    }
+
+    /// Who owns cell `cell` (0..=8) of small board `board`.
+    pub fn cell(&self, board: u8, cell: u8) -> Option<Player> {
+        let bit = 1u16 << cell;
+        if self.cells[0][board as usize] & bit != 0 {
+            Some(Player::X)
+        } else if self.cells[1][board as usize] & bit != 0 {
+            Some(Player::O)
+        } else {
+            None
+        }
+    }
+
+    /// State of one small board.
+    pub fn small_board(&self, board: u8) -> Outcome {
+        let bit = 1u16 << board;
+        if self.won[0] & bit != 0 {
+            Outcome::Win(Player::X)
+        } else if self.won[1] & bit != 0 {
+            Outcome::Win(Player::O)
+        } else if self.closed & bit != 0 {
+            Outcome::Draw
+        } else {
+            Outcome::Ongoing
+        }
+    }
+
     /// Applies a move that is already known to be legal.
-    fn apply(&mut self, mv: u8) {
+    pub(crate) fn apply(&mut self, mv: u8) {
         let (b, c) = ((mv / 9) as usize, mv % 9);
         let p = self.turn.idx();
         self.cells[p][b] |= 1 << c;
