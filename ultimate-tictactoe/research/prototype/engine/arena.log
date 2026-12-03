@@ -1,0 +1,9 @@
+plain: 32512 iters in 100 ms from start
+smart: 31232 iters in 100 ms from start
+solver: 31232 iters in 100 ms from start
+both: 30208 iters in 100 ms from start
+--- 40 games each, 100 ms per move, colors alternate ---
+smart playouts (A) vs plain (B): A wins 15, B wins 13, draws 12  (A score 52%)
+solver (A) vs plain (B): A wins 22, B wins 8, draws 10  (A score 68%)
+smart+solver (A) vs plain (B): A wins 21, B wins 8, draws 11  (A score 66%)
+smart+solver (A) vs smart (B): A wins 16, B wins 5, draws 19  (A score 64%)
