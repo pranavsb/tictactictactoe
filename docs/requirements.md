@@ -66,7 +66,7 @@ The board is a 3×3 grid of small boards. Each small board is a 3×3 grid of cel
 | # | Requirement |
 |---|---|
 | F9b | Two people can play on one device (pass and play). |
-| F10 | The home screen has three buttons: Vs Computer, Play a Friend, Join with Code. The board fits on one screen. The small board you must play in glows. The last move is marked. Moves work by tap, click, or keyboard. |
+| F10 | The home screen has four buttons: Play vs Computer, Play a Friend, Join with Code, Pass and Play. The board fits on one screen. The small board you must play in glows. The last move is marked. Moves work by tap, click, or keyboard. |
 | F11 | Light and dark themes. The site follows the device setting at first. A toggle overrides it and is remembered. |
 | F12 | First-time visitors see a short animated rules tour (5 steps, with Next and Skip). It can be replayed from How to Play. |
 | F17 | Phones vibrate briefly on each move, where the browser supports it. |

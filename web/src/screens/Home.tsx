@@ -3,6 +3,27 @@ import { LEVELS, normalizeCode, type Level, type Side } from '../game';
 import { go, navigate } from '../router';
 import { savedGame } from '../storage';
 
+// Inline icons: emoji render differently (or not at all) across devices.
+function ComputerIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  );
+}
+
+function FriendsIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <circle cx="17" cy="9" r="2.8" />
+      <path d="M16 14.2a5 5 0 0 1 5.5 4.8" />
+    </svg>
+  );
+}
+
 export function Home() {
   const saved = savedGame.get();
   return (
@@ -18,10 +39,12 @@ export function Home() {
         </a>
       )}
       <nav class="menu">
-        <a class="btn wide" href="/play/setup" onClick={go('/play/setup')}>
-          Vs Computer
+        <a class="btn wide with-icon" href="/play/setup" onClick={go('/play/setup')}>
+          <ComputerIcon />
+          Play vs Computer
         </a>
-        <a class="btn wide" href="/r/new" onClick={go('/r/new')}>
+        <a class="btn wide with-icon" href="/r/new" onClick={go('/r/new')}>
+          <FriendsIcon />
           Play a Friend
         </a>
         <a class="btn wide ghost" href="/join" onClick={go('/join')}>
@@ -45,7 +68,7 @@ export function Setup() {
   };
   return (
     <main class="setup">
-      <h2>Vs Computer</h2>
+      <h2>Play vs Computer</h2>
       <fieldset>
         <legend>Level</legend>
         {LEVELS.map((l) => (

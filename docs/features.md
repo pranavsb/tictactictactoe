@@ -5,7 +5,7 @@ This page describes each version 1 feature the way a player sees it. Requirement
 ## Screens
 
 ```
-Home ──► Vs Computer ──► pick level + side ──► Game ──► Game over ──► Replay / Play again
+Home ──► Play vs Computer ──► pick level + side ──► Game ──► Game over ──► Replay / Play again
   │
   ├──► Play a Friend ──► Room lobby (code + share) ──► Game ──► Game over ──► Rematch
   │
