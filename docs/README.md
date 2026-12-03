@@ -14,11 +14,11 @@ TicTacTicTacToe is a small, fast website for playing Ultimate TicTacToe against 
 | Part | State |
 |---|---|
 | Rules engine (Rust) | Built, unit tested |
-| Computer players | Prototyped and measured. Not yet in the engine crate. |
+| Computer players (Easy, Medium, Hard, Legend) | Built in `crates/engine/src/ai.rs`, 10 tests |
 | Game server: ping, create room, join room | Built, tested end to end locally |
 | Game server: moves, rejoin, forfeit, rematch | Designed, not built |
 | AWS infrastructure (CDK) | Built, unit tested, deployed to AWS Emulator |
-| Web app | Designed, not built |
+| Web app | Built (`web/`): all local features; online lobby works, online moves wait on the server |
 | GitHub Actions deploy | Role built; workflow not written |
 
 Planning notes, research and raw benchmark numbers are in [`../ultimate-tictactoe/`](../ultimate-tictactoe/).

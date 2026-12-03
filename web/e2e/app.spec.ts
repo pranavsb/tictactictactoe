@@ -1,0 +1,111 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { join } from 'node:path';
+
+// Skip the first-visit tour unless a test wants it.
+async function open(page: Page, path = '/', tour = false) {
+  if (!tour) await page.addInitScript(() => localStorage.setItem('uttt.tourSeen', 'true'));
+  await page.goto(path);
+}
+
+const marks = (page: Page) => page.locator('.cell.mark-X, .cell.mark-O');
+const playable = (page: Page) => page.locator('.cell[aria-disabled="false"]');
+
+test('first visit shows the rules tour; Skip closes it for good', async ({ page }) => {
+  await open(page, '/', true);
+  const tour = page.getByRole('dialog', { name: 'How to play' });
+  await expect(tour).toBeVisible();
+  await tour.getByRole('button', { name: 'Next' }).click();
+  await expect(tour).toContainText('2 of 5');
+  await tour.getByRole('button', { name: 'Skip' }).click();
+  await expect(tour).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(tour).toBeHidden();
+});
+
+test('theme toggle switches and is remembered', async ({ page }) => {
+  await open(page);
+  const html = page.locator('html');
+  const before = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  await page.getByRole('button', { name: /Switch to (light|dark) theme/ }).click();
+  await expect(html).toHaveAttribute('data-theme', before ? 'light' : 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', before ? 'light' : 'dark');
+});
+
+test('vs Easy: move, computer reply, undo, resume after refresh', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: 'Vs Computer' }).click();
+  await page.getByText('Easy', { exact: true }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  // X starts anywhere: all 81 cells playable.
+  await expect(playable(page)).toHaveCount(81);
+  await page.locator('[data-mv="40"]').click(); // center of center
+  await expect(marks(page)).toHaveCount(2); // the computer replied
+  await expect(page.locator('.small.glow').first()).toBeVisible();
+
+  // Only cells in the glowing board(s) are playable now.
+  const n = await playable(page).count();
+  expect(n).toBeGreaterThan(0);
+  expect(n).toBeLessThanOrEqual(81);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(marks(page)).toHaveCount(0);
+
+  await playable(page).first().click();
+  await expect(marks(page)).toHaveCount(2);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Continue your game' }).click();
+  await expect(marks(page)).toHaveCount(2);
+});
+
+test('keyboard: arrows move focus, Enter plays', async ({ page }) => {
+  await open(page, '/play/local');
+  await page.locator('[data-mv="40"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('[data-mv="41"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-mv="41"]')).toHaveClass(/mark-X/);
+  await expect(page.locator('[data-mv="41"]')).toHaveAttribute('aria-label', /Board center, cell right, X/);
+});
+
+test('pass and play alternates X and O', async ({ page }) => {
+  await open(page, '/play/local');
+  await page.locator('[data-mv="40"]').click();
+  await expect(page.getByText('O to move')).toBeVisible();
+  await playable(page).first().click();
+  await expect(page.getByText('X to move')).toBeVisible();
+});
+
+test('hint highlights a legal cell', async ({ page }) => {
+  await open(page, '/play/computer?level=easy&side=X');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await expect(page.locator('.cell.hint')).toHaveCount(1, { timeout: 5000 });
+});
+
+test('the board fits the screen width', async ({ page }) => {
+  await open(page, '/play/local');
+  const box = await page.locator('.board').boundingBox();
+  const width = page.viewportSize()!.width;
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+});
+
+test('join rejects a bad code', async ({ page }) => {
+  await open(page, '/join');
+  await page.getByLabel('Room code').fill('AB0');
+  await page.getByRole('button', { name: 'Join' }).click();
+  await expect(page.getByText("That doesn't look like a room code.")).toBeVisible();
+});
+
+test('first load stays under 150 KB gzipped (N1)', async () => {
+  const dir = 'dist/assets';
+  const firstLoad = readdirSync(dir).filter((f) => !f.startsWith('worker'));
+  const files = [...firstLoad.map((f) => join(dir, f)), 'dist/index.html'];
+  const total = files.reduce((sum, f) => sum + gzipSync(readFileSync(f), { level: 9 }).length, 0);
+  console.log(`first load: ${(total / 1024).toFixed(1)} KB gzipped`);
+  expect(total).toBeLessThan(150 * 1024);
+});

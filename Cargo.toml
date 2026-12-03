@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/engine", "crates/game-server"]
+members = ["crates/engine", "crates/engine-wasm", "crates/game-server"]
 
 [profile.release]
 opt-level = 3
