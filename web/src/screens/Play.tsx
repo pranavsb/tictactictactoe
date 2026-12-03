@@ -113,6 +113,15 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
           </button>
         </div>
       ) : (
+        <>
+        <div class="end-actions">
+          <button type="button" class="btn wide big-cta" onClick={restart} autoFocus>
+            Play again
+          </button>
+          <button type="button" class="btn wide ghost" onClick={() => navigate('/')}>
+            Home
+          </button>
+        </div>
         <div class="replay card">
           <label for="replay">
             Replay: move {replayAt ?? moves.length} of {moves.length}
@@ -139,15 +148,8 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
               ▶
             </button>
           </div>
-          <div class="row">
-            <button type="button" class="btn" onClick={restart}>
-              Play again
-            </button>
-            <button type="button" class="btn ghost" onClick={() => navigate('/')}>
-              Home
-            </button>
-          </div>
         </div>
+        </>
       )}
     </main>
   );

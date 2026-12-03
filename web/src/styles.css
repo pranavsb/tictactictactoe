@@ -116,6 +116,9 @@ form { display: flex; flex-direction: column; gap: 10px; }
 .status { margin: 0; font-weight: 600; font-size: 1.1rem; text-align: center; min-height: 1.5em; }
 .status.over { font-size: 1.3rem; }
 .controls { justify-content: center; }
+.end-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; width: var(--board-w, min(94vw, 600px)); margin: 0 auto; }
+.big-cta { font-size: 1.15rem; padding: 16px; }
+.replay { width: min(94vw, 600px); margin: 0 auto; }
 .replay input[type='range'] { flex: 1; accent-color: var(--accent); }
 
 .board {
