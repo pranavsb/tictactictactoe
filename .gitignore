@@ -1,0 +1,16 @@
+/target
+**/node_modules
+infra/cdk.out
+infra/**/*.js
+!infra/jest.config.js
+infra/**/*.d.ts
+ultimate-tictactoe/research/prototype/engine/target
+ultimate-tictactoe/research/prototype/engine/pkg-*
+# Temporary link to the renamed folder (used by a running experiment)
+/2026-12-03-ultimate-tictactoe
+ultimate-tictactoe/research/nn/target
+ultimate-tictactoe/research/nn/data
+ultimate-tictactoe/research/nn/logs
+ultimate-tictactoe/research/nn/wasm/*.wasm
+**/target
+**/target-*

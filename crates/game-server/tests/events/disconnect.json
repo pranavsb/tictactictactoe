@@ -1,0 +1,16 @@
+{
+  "requestContext": {
+    "routeKey": "$disconnect",
+    "eventType": "DISCONNECT",
+    "connectionId": "LAMBDA-TEST-CONN",
+    "domainName": "example.execute-api.us-east-1.amazonaws.com",
+    "stage": "prod",
+    "apiId": "example",
+    "requestId": "req-1",
+    "connectedAt": 1796300000000,
+    "requestTimeEpoch": 1796300000000,
+    "messageDirection": "IN",
+    "extendedRequestId": "ext-1"
+  },
+  "isBase64Encoded": false
+}
