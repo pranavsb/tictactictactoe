@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { LEVELS, normalizeCode, type Level, type Side } from '../game';
 import { go, navigate } from '../router';
-import { savedGame } from '../storage';
+import { savedGame, type SavedGame } from '../storage';
 
 // Inline icons: emoji render differently (or not at all) across devices.
 function ComputerIcon() {
@@ -24,6 +24,27 @@ function FriendsIcon() {
   );
 }
 
+function ResumeIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7" />
+      <path d="M3 3v5h5" />
+      <path d="M10 9l5 3-5 3z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function resumeHref(g: SavedGame): string {
+  if (g.kind === 'online') return `/r/${g.code}`;
+  return g.kind === 'local' ? '/play/local?resume=1' : '/play/computer?resume=1';
+}
+
+function resumeLabel(g: SavedGame): string {
+  if (g.kind === 'online') return `friend, room ${g.code}`;
+  if (g.kind === 'local') return 'pass and play';
+  return `vs ${LEVELS.find((l) => l.id === g.level)?.name ?? 'computer'}`;
+}
+
 export function Home() {
   const saved = savedGame.get();
   return (
@@ -34,8 +55,11 @@ export function Home() {
       </h1>
       <p class="lede">Nine boards. Every move picks where your opponent plays next.</p>
       {saved && (
-        <a class="btn wide" href="/play/computer?resume=1" onClick={go('/play/computer?resume=1')}>
-          Continue your game
+        <a class="btn wide with-icon continue" href={resumeHref(saved)} onClick={go(resumeHref(saved))}>
+          <ResumeIcon />
+          <span>
+            Continue your game <span class="sub">· {resumeLabel(saved)}</span>
+          </span>
         </a>
       )}
       <nav class="menu">
@@ -63,7 +87,6 @@ export function Setup() {
   const [side, setSide] = useState<Side | 'random'>('X');
   const start = () => {
     const s = side === 'random' ? (Math.random() < 0.5 ? 'X' : 'O') : side;
-    savedGame.set(null);
     navigate(`/play/computer?level=${level}&side=${s}`);
   };
   return (

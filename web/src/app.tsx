@@ -13,10 +13,14 @@ const LEVEL_IDS: Level[] = ['easy', 'medium', 'hard', 'legend'];
 function Screen() {
   const { path, query } = useRoute();
   if (path === '/play/setup') return <Setup />;
-  if (path === '/play/local') return <Play key="local" mode="local" level="easy" human="X" />;
+  const saved = query.get('resume') ? savedGame.get() : null;
+  if (path === '/play/local') {
+    const moves = saved?.kind === 'local' ? saved.moves : [];
+    return <Play key={`local-${moves.length}`} mode="local" level="easy" human="X" initialMoves={moves} />;
+  }
   if (path === '/play/computer') {
-    const saved = query.get('resume') ? savedGame.get() : null;
-    if (saved) return <Play key="resume" mode="computer" level={saved.level} human={saved.human} initialMoves={saved.moves} />;
+    if (saved?.kind === 'computer')
+      return <Play key="resume" mode="computer" level={saved.level} human={saved.human} initialMoves={saved.moves} />;
     const level = LEVEL_IDS.find((l) => l === query.get('level')) ?? 'easy';
     const human: Side = query.get('side') === 'O' ? 'O' : 'X';
     return <Play key={`${level}-${human}`} mode="computer" level={level} human={human} />;

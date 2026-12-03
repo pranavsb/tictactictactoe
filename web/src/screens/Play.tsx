@@ -46,10 +46,12 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
     });
   }, [computerTurn, moves.length]);
 
-  // Save computer games so a refresh can resume them (F15).
+  // Save the game after every move so "Continue your game" can resume it (F15).
+  // The latest game played wins the single save slot.
   useEffect(() => {
-    if (mode !== 'computer') return;
-    savedGame.set(over ? null : { level, human, moves });
+    if (over) return savedGame.clearIf((g) => g.kind === mode);
+    if (moves.length === 0) return; // an untouched board doesn't replace another game's save
+    savedGame.set(mode === 'computer' ? { kind: 'computer', level, human, moves } : { kind: 'local', moves });
   }, [moves, over]);
 
   const shown = replayAt === null ? moves : moves.slice(0, replayAt);
@@ -75,6 +77,7 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
   };
 
   const restart = () => {
+    savedGame.clearIf((g) => g.kind === mode);
     gen.current++;
     setThinking(false);
     setHint(null);

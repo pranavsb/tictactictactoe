@@ -5,7 +5,7 @@ import { gameState, legalMoves } from '../engine';
 import type { Side } from '../game';
 import { ERROR_TEXT, RoomSocket, type ServerMsg } from '../online';
 import { navigate } from '../router';
-import { seats } from '../storage';
+import { savedGame, seats } from '../storage';
 
 /** Seconds a dropped player has to come back (F8). Must match the server. */
 const REJOIN_SECS = 300;
@@ -49,11 +49,15 @@ export function Room({ initialCode }: { initialCode: string }) {
           setV((s) => ({ ...s, error: null }));
           break;
         case 'gameStart':
+          savedGame.set({ kind: 'online', code: m.code });
           setV((s) => ({ ...s, you: m.you, moves: [], ended: null, error: null }));
           break;
         case 'state': {
           const ended = m.outcome === 'ongoing' ? null : m.outcome;
-          if (ended) seats.set(m.code, null);
+          if (ended) {
+            seats.set(m.code, null);
+            savedGame.clearIf((g) => g.kind === 'online' && g.code === m.code);
+          } else savedGame.set({ kind: 'online', code: m.code });
           setV((s) => ({
             ...s,
             you: m.you ?? s.you,
