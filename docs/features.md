@@ -122,6 +122,16 @@ After any game, step through the moves with back and forward buttons, or drag a 
 
 ## Look and feel
 
+### Design direction
+
+The look is a **modern, app-like card style**. Every new screen and component should follow it.
+
+- Each small board is a white card with rounded corners and a soft shadow, on a pale blue-grey page (`#F1F5F9`). There is no grey frame around the board; space between the cards marks the big grid.
+- Cells inside a card are split by faint hairlines (`#E2E8F0`).
+- X is blue (`#2563EB`, `#60A5FA` in dark). O is orange (`#EA580C`, `#FB923C` in dark).
+- Dark theme: near-black page (`#070B14`) with dark cards (`#111827`), so the marks pop.
+- Panels such as the replay bar and lobby use the same card look.
+
 ### Light and dark theme (F11)
 
 The site starts in the device's theme. A sun/moon toggle in the corner switches it, and the choice is remembered.

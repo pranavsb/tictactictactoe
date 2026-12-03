@@ -6,6 +6,7 @@ import './styles.css';
 
 applySavedTheme();
 
+
 loadEngine().then(() => render(<App />, document.getElementById('app')!));
 
 // Offline app (F18). Only in built versions, so dev reloads stay fresh.
