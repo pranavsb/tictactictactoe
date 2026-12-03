@@ -85,6 +85,7 @@ main { max-width: 640px; margin: 0 auto; padding: 8px 14px 32px; display: flex; 
 }
 .btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
 .btn.wide { width: 100%; padding: 14px; }
+.btn.with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .icon-btn {
   display: inline-grid; place-items: center;

@@ -37,7 +37,7 @@ test('theme toggle switches and is remembered', async ({ page }) => {
 
 test('vs Easy: move, computer reply, undo, resume after refresh', async ({ page }) => {
   await open(page);
-  await page.getByRole('link', { name: 'Vs Computer' }).click();
+  await page.getByRole('link', { name: 'Play vs Computer' }).click();
   await page.getByText('Easy', { exact: true }).click();
   await page.getByRole('button', { name: 'Start' }).click();
 

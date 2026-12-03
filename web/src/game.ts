@@ -11,7 +11,7 @@ export const LEVELS: { id: Level; name: string; blurb: string }[] = [
   { id: 'easy', name: 'Easy', blurb: 'New to the game? Start here.' },
   { id: 'medium', name: 'Medium', blurb: 'Played a few times? A fair fight.' },
   { id: 'hard', name: 'Hard', blurb: 'Punishes mistakes. Thinks for a second.' },
-  { id: 'legend', name: 'Legend', blurb: 'The strongest we have. Good luck.' },
+  { id: 'legend', name: 'Legend', blurb: 'Good luck.' },
 ];
 
 export const LINES = [
