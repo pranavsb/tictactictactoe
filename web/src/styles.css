@@ -99,7 +99,12 @@ legend { font-weight: 600; margin-bottom: 6px; }
 .choice input { grid-row: span 2; accent-color: var(--accent); }
 .choice span { color: var(--muted); font-size: 0.9rem; }
 .choice.on { border-color: var(--accent); }
-.choice.small { flex: 1; min-width: 92px; }
+.choice.compact { flex: 1; min-width: 92px; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.choice.compact input { position: absolute; opacity: 0; pointer-events: none; }
+.choice.compact { justify-content: center; }
+.choice.compact strong { font-size: 1.4rem; line-height: 1.7rem; }
+.choice.compact strong:not([class]) { font-size: 1.05rem; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--glow-ring); outline-offset: 2px; }
 
 /* Join */
 form { display: flex; flex-direction: column; gap: 10px; }
