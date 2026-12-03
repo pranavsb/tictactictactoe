@@ -62,6 +62,29 @@ test('vs Easy: move, computer reply, undo, resume after refresh', async ({ page 
   await expect(marks(page)).toHaveCount(2);
 });
 
+test('Continue resumes the most recent game, including pass and play', async ({ page }) => {
+  await open(page, '/play/computer?level=easy&side=X');
+  await page.locator('[data-mv="40"]').click();
+  await expect(marks(page)).toHaveCount(2);
+
+  // A newer pass-and-play game takes over the Continue button.
+  await page.goto('/play/local');
+  await page.locator('[data-mv="10"]').click();
+  await page.goto('/');
+  const cont = page.getByRole('link', { name: /Continue your game/ });
+  await expect(cont).toContainText('pass and play');
+  await cont.click();
+  await expect(page).toHaveURL(/\/play\/local/);
+  await expect(page.locator('[data-mv="10"]')).toHaveClass(/mark-X/);
+  await expect(marks(page)).toHaveCount(1);
+
+  // Starting an untouched new game doesn't wipe that save.
+  await page.goto('/play/setup');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Continue your game/ })).toContainText('pass and play');
+});
+
 test('keyboard: arrows move focus, Enter plays', async ({ page }) => {
   await open(page, '/play/local');
   await page.locator('[data-mv="40"]').focus();

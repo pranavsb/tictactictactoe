@@ -30,14 +30,25 @@ export const tour = {
   markSeen: () => write('uttt.tourSeen', true),
 };
 
-export interface SavedGame {
-  level: Level;
-  human: Side;
-  moves: number[];
-}
+/** The one game "Continue your game" goes back to: whichever was played last. */
+export type SavedGame =
+  | { kind: 'computer'; level: Level; human: Side; moves: number[] }
+  | { kind: 'local'; moves: number[] }
+  | { kind: 'online'; code: string };
+
 export const savedGame = {
-  get: () => read<SavedGame>('uttt.game'),
+  get: (): SavedGame | null => {
+    const g = read<SavedGame | (Omit<SavedGame & { kind: 'computer' }, 'kind'> & { kind?: undefined })>('uttt.game');
+    if (!g) return null;
+    // Saves from before "kind" existed were always computer games.
+    return g.kind ? (g as SavedGame) : { ...g, kind: 'computer' };
+  },
   set: (g: SavedGame | null) => write('uttt.game', g),
+  /** Clears the save only if it is this game, so another game's save survives. */
+  clearIf: (match: (g: SavedGame) => boolean) => {
+    const g = savedGame.get();
+    if (g && match(g)) write('uttt.game', null);
+  },
 };
 
 /** Seat keys for online rooms, by room code. Removed when the game ends. */
