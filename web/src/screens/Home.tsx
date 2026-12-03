@@ -60,10 +60,10 @@ export function Setup() {
         <legend>Play as</legend>
         <div class="row">
           {(['X', 'O', 'random'] as const).map((s) => (
-            <label key={s} class={`choice small${side === s ? ' on' : ''}`}>
+            <label key={s} class={`choice compact${side === s ? ' on' : ''}`}>
               <input type="radio" name="side" checked={side === s} onChange={() => setSide(s)} />
               <strong class={s === 'random' ? '' : `mark-${s}`}>{s === 'random' ? 'Random' : s}</strong>
-              <span>{s === 'X' ? 'moves first' : s === 'O' ? 'moves second' : 'surprise me'}</span>
+              <span>{s === 'X' ? 'goes first' : s === 'O' ? 'goes second' : 'surprise me'}</span>
             </label>
           ))}
         </div>
