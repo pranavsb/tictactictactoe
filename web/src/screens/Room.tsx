@@ -18,6 +18,8 @@ interface View {
   version: number;
   ended: string | null;
   opponentGoneAt: number | null;
+  rematchYou: boolean;
+  rematchThem: boolean;
   error: string | null;
 }
 
@@ -30,6 +32,8 @@ export function Room({ initialCode }: { initialCode: string }) {
     version: 0,
     ended: null,
     opponentGoneAt: null,
+    rematchYou: false,
+    rematchThem: false,
     error: null,
   });
   const [now, setNow] = useState(() => Date.now() / 1000);
@@ -54,8 +58,8 @@ export function Room({ initialCode }: { initialCode: string }) {
           break;
         case 'state': {
           const ended = m.outcome === 'ongoing' ? null : m.outcome;
+          // The seat key stays (rooms expire in 24 h) so a refresh can still rematch.
           if (ended) {
-            seats.set(m.code, null);
             savedGame.clearIf((g) => g.kind === 'online' && g.code === m.code);
           } else savedGame.set({ kind: 'online', code: m.code });
           setV((s) => ({
@@ -65,6 +69,8 @@ export function Room({ initialCode }: { initialCode: string }) {
             version: m.version,
             ended,
             opponentGoneAt: m.opponentConnected ? null : (m.disconnectedAt ?? null),
+            rematchYou: m.rematchYou,
+            rematchThem: m.rematchThem,
             error: null,
           }));
           if (m.moves.length) navigator.vibrate?.(15);
@@ -163,11 +169,16 @@ export function Room({ initialCode }: { initialCode: string }) {
             </div>
           )}
           {(v.ended || gs.outcome !== 'ongoing') && (
-            <div class="row">
-              <button type="button" class="btn" onClick={() => v.code && sock.current?.send({ action: 'rematch', code: v.code })}>
-                Rematch
+            <div class="end-actions">
+              <button
+                type="button"
+                class="btn wide big-cta"
+                disabled={v.rematchYou}
+                onClick={() => v.code && sock.current?.send({ action: 'rematch', code: v.code })}
+              >
+                {v.rematchYou ? 'Waiting for your friend…' : v.rematchThem ? 'Accept rematch' : 'Rematch'}
               </button>
-              <button type="button" class="btn ghost" onClick={() => navigate('/')}>
+              <button type="button" class="btn wide ghost" onClick={() => navigate('/')}>
                 Home
               </button>
             </div>

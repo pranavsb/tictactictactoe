@@ -42,6 +42,7 @@ async fn main() -> Result<()> {
     let app = Arc::new(App {
         store: Store::new(game_server::aws::dynamodb_client().await, game_server::aws::table_name()),
         outbox: LocalOutbox { conns: conns.clone() },
+        clock: game_server::now_secs,
     });
     let listener = TcpListener::bind(&addr).await.with_context(|| format!("bind {addr}"))?;
     tracing::info!("local gateway on ws://{addr}");

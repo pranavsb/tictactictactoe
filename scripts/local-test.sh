@@ -80,5 +80,5 @@ fi
 
 echo "== stored items (seat tokens must be hashes)"
 aws dynamodb scan --table-name "$TABLE" \
-  --query 'Items[].{pk:pk.S,hostHash:hostHash.S,hostSide:hostSide.S,expiresAt:expiresAt.N}' --output table
+  --query 'Items[?starts_with(pk.S, `ROOM`)].{pk:pk.S,hostHash:hostHash.S,hostSide:hostSide.S,outcome:outcome.S}' --output table
 echo "== OK"

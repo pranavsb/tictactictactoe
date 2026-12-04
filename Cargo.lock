@@ -915,6 +915,7 @@ dependencies = [
  "aws-sdk-dynamodb",
  "aws_lambda_events",
  "base64 0.23.1",
+ "engine",
  "futures-util",
  "hex",
  "lambda_runtime",
