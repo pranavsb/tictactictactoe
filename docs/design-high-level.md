@@ -14,12 +14,13 @@ flowchart LR
   end
 
   subgraph "AWS us-east-1"
-    R53[Route 53<br/>example.com]
-    CF[CloudFront]
-    S3[(S3 bucket<br/>private)]
+    ACM[ACM certificate<br/>for CloudFront]
   end
 
   subgraph "AWS ap-south-1 (Mumbai)"
+    R53[Route 53<br/>example.com]
+    CF[CloudFront]
+    S3[(S3 bucket<br/>private)]
     APIGW[API Gateway<br/>WebSocket API]
     L[Lambda<br/>Rust, ARM]
     E2[Engine<br/>native Rust]
@@ -117,7 +118,7 @@ sequenceDiagram
 | Forfeit timing | The waiting player's browser asks; Lambda checks the clock | A server-side timer | Lambda cannot wait 5 minutes. DynamoDB TTL can delete items days late, so it can't time a forfeit. |
 | Infrastructure | CDK in TypeScript, three stacks | Clicking in the console; Terraform | The owner's choice. Repeatable and reviewable. |
 | Deploys | GitHub Actions with an OIDC role | Stored AWS keys; CodePipeline | No secrets to leak. Free at this size. |
-| Game server region | ap-south-1 (Mumbai) | us-east-1 | Closest to the first players. Changeable with one setting. |
+| Region | Everything in ap-south-1 (Mumbai) except the site certificate | us-east-1 for the site | Closest to the first players. CloudFront only accepts certificates from us-east-1, so that one stack stays there. |
 | Local testing | AWS Emulator, plus two small stand-ins | LocalStack | LocalStack now needs a sign-in token. AWS Emulator is AWS's own and free. |
 
 ## 4. Deployment layout
@@ -126,9 +127,10 @@ There are three CDK stacks, deployed separately.
 
 | Stack | Region | Contents |
 |---|---|---|
-| `UtttSite` | us-east-1 (CloudFront requires certificates there) | S3 bucket, CloudFront, site certificate, DNS records, upload of the built site |
-| `UtttGame` | ap-south-1 by default | WebSocket API and stage, Lambda, DynamoDB table, `api.` certificate and DNS record |
-| `UtttDeploy` | us-east-1 | GitHub OIDC provider and the deploy role |
+| `UtttCert` | us-east-1 (CloudFront requires certificates there) | Site certificate only. Created only with a custom domain. |
+| `UtttSite` | ap-south-1 | S3 bucket, CloudFront, DNS records, upload of the built site. Reads the certificate through a CDK cross-region reference. |
+| `UtttGame` | ap-south-1 | WebSocket API and stage, Lambda, DynamoDB table, `api.` certificate and DNS record |
+| `UtttDeploy` | ap-south-1 (IAM is global) | GitHub OIDC provider and the deploy role |
 
 Deploy flow (workflow not written yet):
 
@@ -137,7 +139,7 @@ push to main → GitHub Actions
   → cargo test, npm test
   → cargo lambda build --arm64, web build
   → assume uttt-github-deploy role (OIDC, no keys)
-  → cdk deploy UtttGame UtttSite
+  → cdk deploy UtttCert UtttGame UtttSite
 ```
 
 ## 5. Security

@@ -11,13 +11,15 @@ import { DnsConfig } from './config';
 
 export interface SiteStackProps extends cdk.StackProps {
   dns?: DnsConfig;
+  /** From CertStack (us-east-1). Required when `dns` is set. */
+  certificate?: acm.ICertificate;
   /** Built web app (web/dist). Skipped when unset. */
   siteDir?: string;
 }
 
 /**
  * Static site: private S3 bucket behind CloudFront.
- * Must be in us-east-1 because CloudFront only takes certificates from there.
+ * Lives near the players (ap-south-1 by default); only the certificate is in us-east-1.
  */
 export class SiteStack extends cdk.Stack {
   public readonly distribution: cloudfront.Distribution;
@@ -35,18 +37,14 @@ export class SiteStack extends cdk.Stack {
       autoDeleteObjects: true,
     });
 
-    let zone: route53.IHostedZone | undefined;
-    let certificate: acm.ICertificate | undefined;
-    if (props.dns) {
-      zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
-        hostedZoneId: props.dns.hostedZoneId,
-        zoneName: props.dns.domain,
-      });
-      certificate = new acm.Certificate(this, 'SiteCert', {
-        domainName: props.dns.domain,
-        validation: acm.CertificateValidation.fromDns(zone),
-      });
-    }
+    if (props.dns && !props.certificate) throw new Error('SiteStack: a custom domain needs the CertStack certificate');
+    const certificate = props.certificate;
+    const zone = props.dns
+      ? route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
+          hostedZoneId: props.dns.hostedZoneId,
+          zoneName: props.dns.domain,
+        })
+      : undefined;
 
     this.distribution = new cloudfront.Distribution(this, 'Cdn', {
       defaultBehavior: {

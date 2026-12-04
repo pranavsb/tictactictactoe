@@ -319,6 +319,7 @@ Passed with `-c key=value`:
 |---|---|---|
 | `domain` + `hostedZoneId` | unset | Custom domain. Pass both or neither. |
 | `gameRegion` | `ap-south-1` | Region of the game stack |
+| `siteRegion` | same as `gameRegion` | Region of the site stack. The certificate stack is always us-east-1. |
 | `stage` | `prod` | WebSocket stage name |
 | `lambdaAsset` | `../target/lambda/game-server` | Folder with the Lambda `bootstrap` |
 | `siteDir` | unset | Built web app to upload |
