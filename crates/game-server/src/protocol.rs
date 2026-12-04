@@ -19,6 +19,9 @@ pub enum ClientMsg {
     ClaimForfeit { code: String },
     #[serde(rename_all = "camelCase")]
     Rematch { code: String },
+    /// "Is my game in this room still on?" Answered with `roomStatus`.
+    #[serde(rename_all = "camelCase")]
+    RoomStatus { code: String, seat_token: String },
 }
 
 /// Server -> client.
@@ -51,6 +54,10 @@ pub enum ServerMsg {
         rematch_you: bool,
         rematch_them: bool,
     },
+    /// True while both players are seated and the game is not over or expired.
+    /// False for an unknown room or a seat key that doesn't match (no detail leaked).
+    #[serde(rename_all = "camelCase")]
+    RoomStatus { code: String, active: bool },
     #[serde(rename_all = "camelCase")]
     Error { code: ErrorCode, message: String },
 }

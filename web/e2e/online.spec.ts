@@ -22,7 +22,7 @@ test('host creates a room, friend joins by link, both get opposite sides', async
   // Exactly one of them is told to move first, as X.
   expect([hostStatus, guestStatus].filter((s) => s?.includes('Your move (X)'))).toHaveLength(1);
 
-  // Continue stays hidden until someone moves, then points at the room.
+  // Continue shows as soon as both players are seated (the server confirms the room is on).
   const peek = async (p: typeof guest) => {
     const tab = await p.context().newPage();
     await tab.goto('/');
@@ -32,11 +32,21 @@ test('host creates a room, friend joins by link, both get opposite sides', async
     await tab.close();
     return text;
   };
-  expect(await peek(guest)).toBe('');
-  const xPage = hostStatus?.includes('(X)') ? host : guest;
-  await xPage.locator('[data-mv="40"]').click();
-  await expect(guest.locator('[data-mv="40"]')).toHaveClass(/mark-X/);
-  expect(await peek(guest)).toContain(roomUrl.split('/').pop()!);
+  const roomCode = roomUrl.split('/').pop()!;
+  expect(await peek(guest)).toContain(roomCode);
+  expect(await peek(host)).toContain(roomCode);
+
+  // A save the server doesn't recognise (wrong seat key) is hidden and dropped.
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.addInitScript(
+    ([c]) => {
+      localStorage.setItem('uttt.tourSeen', 'true');
+      localStorage.setItem('uttt.game', JSON.stringify({ kind: 'online', code: c }));
+      localStorage.setItem(`uttt.seat.${c}`, JSON.stringify('not-a-real-key'));
+    },
+    [roomCode],
+  );
+  expect(await peek(stranger)).toBe('');
 
   // A third device is turned away.
   const third = await (await browser.newContext()).newPage();

@@ -1,7 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { LEVELS, normalizeCode, type Level, type Side } from '../game';
+import { roomActive } from '../online';
 import { go, navigate } from '../router';
-import { savedGame, type SavedGame } from '../storage';
+import { savedGame, seats, type SavedGame } from '../storage';
 
 // Inline icons: emoji render differently (or not at all) across devices.
 function ComputerIcon() {
@@ -45,8 +46,28 @@ function resumeLabel(g: SavedGame): string {
   return `vs ${LEVELS.find((l) => l.id === g.level)?.name ?? 'computer'}`;
 }
 
+/** The saved game to offer. Online games show only after the server says the room is still on. */
+function useResumable(): SavedGame | null {
+  const [saved] = useState(() => savedGame.get());
+  const [confirmed, setConfirmed] = useState<SavedGame | null>(saved && saved.kind !== 'online' ? saved : null);
+  useEffect(() => {
+    if (saved?.kind !== 'online') return;
+    const drop = () => savedGame.clearIf((g) => g.kind === 'online' && g.code === saved.code);
+    const token = seats.get(saved.code);
+    if (!token) return drop();
+    let live = true;
+    roomActive(saved.code, token).then((active) => {
+      if (!live) return;
+      if (active) setConfirmed(saved);
+      else drop();
+    });
+    return () => void (live = false);
+  }, []);
+  return confirmed;
+}
+
 export function Home() {
-  const saved = savedGame.get();
+  const saved = useResumable();
   return (
     <main class="home">
       <h1>

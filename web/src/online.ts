@@ -24,6 +24,7 @@ export type ServerMsg =
       rematchYou: boolean;
       rematchThem: boolean;
     }
+  | { type: 'roomStatus'; code: string; active: boolean }
   | { type: 'error'; code: string; message: string };
 
 export type ClientMsg =
@@ -33,7 +34,48 @@ export type ClientMsg =
   | { action: 'rejoin'; code: string; seatToken: string }
   | { action: 'move'; code: string; mv: number; version: number }
   | { action: 'claimForfeit'; code: string }
-  | { action: 'rematch'; code: string };
+  | { action: 'rematch'; code: string }
+  | { action: 'roomStatus'; code: string; seatToken: string };
+
+/**
+ * How long Home waits for the server before hiding "Continue". A warm Lambda
+ * answers in well under 1 s; a cold Rust Lambda adds well under 1 s more.
+ * 5 s covers both on a slow phone link without leaving the button in limbo.
+ */
+const STATUS_TIMEOUT_MS = 5000;
+
+/** Asks the server whether this device's game in `code` is still on. False on any failure. */
+export function roomActive(code: string, seatToken: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    let done = false;
+    let ws: WebSocket | null = null;
+    const finish = (v: boolean) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      ws?.close();
+      resolve(v);
+    };
+    const timer = setTimeout(() => finish(false), STATUS_TIMEOUT_MS);
+    try {
+      ws = new WebSocket(WS_URL);
+    } catch {
+      return finish(false);
+    }
+    const sock = ws;
+    sock.onopen = () => sock.send(JSON.stringify({ action: 'roomStatus', code, seatToken } satisfies ClientMsg));
+    sock.onmessage = (e) => {
+      try {
+        const m = JSON.parse(e.data as string) as ServerMsg;
+        if (m.type === 'roomStatus') finish(m.active);
+      } catch {
+        finish(false);
+      }
+    };
+    sock.onerror = () => finish(false);
+    sock.onclose = () => finish(false);
+  });
+}
 
 /** Ping well inside API Gateway's 10-minute idle timeout. */
 const PING_MS = 5 * 60 * 1000;

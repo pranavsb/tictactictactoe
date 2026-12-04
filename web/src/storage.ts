@@ -34,11 +34,7 @@ export const tour = {
 export type SavedGame =
   | { kind: 'computer'; level: Level; human: Side; moves: number[] }
   | { kind: 'local'; moves: number[] }
-  | { kind: 'online'; code: string; savedAt?: number };
-
-/** Rooms are deleted 24 h after their last move (server TTL), so an older
- * online save points at a room that is gone. */
-const ONLINE_SAVE_MS = 24 * 3600 * 1000;
+  | { kind: 'online'; code: string };
 
 export const savedGame = {
   get: (): SavedGame | null => {
@@ -46,7 +42,6 @@ export const savedGame = {
     if (!g) return null;
     // Saves from before "kind" existed were always computer games.
     const game: SavedGame = g.kind ? (g as SavedGame) : { ...g, kind: 'computer' };
-    if (game.kind === 'online' && Date.now() - (game.savedAt ?? 0) > ONLINE_SAVE_MS) return null;
     return game;
   },
   set: (g: SavedGame | null) => write('uttt.game', g),
