@@ -1,9 +1,26 @@
 // Offline support: pages come from the network first, everything else from cache first.
 // Built asset names carry a content hash, so a cached file is never stale.
-const CACHE = 'uttt-v1';
+const CACHE = 'uttt-v2';
+const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/nets/legend-r1.i8'];
+
+// Every file from the build (JS, CSS, WASM, the worker), so the computer can
+// play offline even if it never moved while online.
+async function buildFiles() {
+  try {
+    return await (await fetch('/precache.json', { cache: 'no-store' })).json();
+  } catch {
+    return []; // dev server has no manifest; cache-on-use still works
+  }
+}
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon.svg'])));
+  e.waitUntil(
+    (async () => {
+      const c = await caches.open(CACHE);
+      // addAll fails on duplicates, so de-duplicate first.
+      await c.addAll([...new Set([...CORE, ...(await buildFiles())])]);
+    })(),
+  );
   self.skipWaiting();
 });
 
@@ -30,7 +47,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(
-    caches.match(req).then(
+    // ignoreVary: servers send "Vary: Origin", and module scripts carry an
+    // Origin header the precached copies lacked, so a strict match always misses.
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {
