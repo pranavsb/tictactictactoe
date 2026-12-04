@@ -85,6 +85,48 @@ test('Continue resumes the most recent game, including pass and play', async ({ 
   await expect(page.getByRole('link', { name: /Continue your game/ })).toContainText('pass and play');
 });
 
+test('Continue is hidden until the player has really started a game', async ({ page }) => {
+  const cont = page.getByRole('link', { name: /Continue your game/ });
+  const home = async () => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Play vs Computer' }).waitFor();
+  };
+  await open(page);
+  await expect(cont).toHaveCount(0); // fresh visit
+
+  await page.goto('/play/computer?level=easy&side=X');
+  await page.locator('[data-mv="40"]').waitFor();
+  await home();
+  await expect(cont).toHaveCount(0); // opened a game, no move
+
+  await page.goto('/play/computer?level=easy&side=O');
+  await expect(page.locator('.cell.mark-X')).toHaveCount(1); // computer opened
+  await home();
+  await expect(cont).toHaveCount(0); // only the computer moved
+
+  await page.goto('/play/local');
+  await page.locator('[data-mv="40"]').waitFor();
+  await home();
+  await expect(cont).toHaveCount(0); // pass and play, no move
+
+  await page.goto('/play/computer?level=easy&side=O');
+  await expect(page.locator('.cell.mark-X')).toHaveCount(1);
+  await playable(page).first().click();
+  await home();
+  await expect(cont).toContainText('vs Easy'); // the player moved
+});
+
+test('Continue disappears once the game is over', async ({ page }) => {
+  await open(page, '/play/local');
+  await page.locator('[data-mv="40"]').click();
+  for (let i = 0; i < 81 && !(await page.getByRole('button', { name: 'Play again' }).isVisible()); i++) {
+    await playable(page).first().click();
+  }
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Play vs Computer' }).waitFor();
+  await expect(page.getByRole('link', { name: /Continue your game/ })).toHaveCount(0);
+});
+
 test('keyboard: arrows move focus, Enter plays', async ({ page }) => {
   await open(page, '/play/local');
   await page.locator('[data-mv="40"]').focus();

@@ -50,7 +50,10 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
   // The latest game played wins the single save slot.
   useEffect(() => {
     if (over) return savedGame.clearIf((g) => g.kind === mode);
-    if (moves.length === 0) return; // an untouched board doesn't replace another game's save
+    // Only a game the player has really started counts: vs the computer, the
+    // player must have moved (a lone computer opening doesn't count).
+    const humanMoves = mode === 'computer' ? moves.filter((_, i) => (i % 2 === 0) === (human === 'X')).length : moves.length;
+    if (humanMoves === 0) return; // and an untouched board doesn't replace another game's save
     savedGame.set(mode === 'computer' ? { kind: 'computer', level, human, moves } : { kind: 'local', moves });
   }, [moves, over]);
 

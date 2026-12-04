@@ -22,6 +22,22 @@ test('host creates a room, friend joins by link, both get opposite sides', async
   // Exactly one of them is told to move first, as X.
   expect([hostStatus, guestStatus].filter((s) => s?.includes('Your move (X)'))).toHaveLength(1);
 
+  // Continue stays hidden until someone moves, then points at the room.
+  const peek = async (p: typeof guest) => {
+    const tab = await p.context().newPage();
+    await tab.goto('/');
+    await tab.getByRole('link', { name: 'Play vs Computer' }).waitFor();
+    const n = await tab.getByRole('link', { name: /Continue your game/ }).count();
+    const text = n ? await tab.getByRole('link', { name: /Continue your game/ }).textContent() : '';
+    await tab.close();
+    return text;
+  };
+  expect(await peek(guest)).toBe('');
+  const xPage = hostStatus?.includes('(X)') ? host : guest;
+  await xPage.locator('[data-mv="40"]').click();
+  await expect(guest.locator('[data-mv="40"]')).toHaveClass(/mark-X/);
+  expect(await peek(guest)).toContain(roomUrl.split('/').pop()!);
+
   // A third device is turned away.
   const third = await (await browser.newContext()).newPage();
   await third.goto(roomUrl);
