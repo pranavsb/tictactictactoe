@@ -58,7 +58,7 @@ await item('Rules tour replays from the ? button', async () => {
 });
 await item('Home: Play vs Computer / Play a Friend with icons, Join, Pass and Play', async () => {
   for (const n of ['Play vs Computer', 'Play a Friend', 'Join with Code', 'Pass and Play']) await p.getByRole('link', { name: n }).waitFor();
-  must((await p.locator('.menu .with-icon svg').count()) === 2, 'expected 2 icons');
+  must((await p.locator('.menu .with-icon svg').count()) === 4, 'expected 4 icons');
   await p.screenshot({ path: `${OUT}/home.png` });
 });
 await item('Theme toggle switches and is remembered', async () => {

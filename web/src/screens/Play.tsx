@@ -1,6 +1,7 @@
 // Games on this device: against the computer, or pass and play.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
+import { HomeIcon, PlayAgainIcon } from '../components/Icons';
 import { computerMove, gameState, hintMove, legalMoves } from '../engine';
 import { LEVELS, undoCount, type Level, type Side } from '../game';
 import { navigate } from '../router';
@@ -121,10 +122,12 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
       ) : (
         <>
         <div class="end-actions">
-          <button type="button" class="btn wide big-cta" onClick={restart} autoFocus>
+          <button type="button" class="btn wide big-cta with-icon" onClick={restart} autoFocus>
+            <PlayAgainIcon />
             Play again
           </button>
-          <button type="button" class="btn wide ghost" onClick={() => navigate('/')}>
+          <button type="button" class="btn wide ghost with-icon" onClick={() => navigate('/')}>
+            <HomeIcon />
             Home
           </button>
         </div>

@@ -1,6 +1,7 @@
 // Online games: lobby, play, rejoin countdown, rematch.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
+import { HomeIcon, RematchIcon } from '../components/Icons';
 import { gameState, legalMoves } from '../engine';
 import type { Side } from '../game';
 import { ERROR_TEXT, RoomSocket, type ServerMsg } from '../online';
@@ -171,13 +172,15 @@ export function Room({ initialCode }: { initialCode: string }) {
             <div class="end-actions">
               <button
                 type="button"
-                class="btn wide big-cta"
+                class="btn wide big-cta with-icon"
                 disabled={v.rematchYou}
                 onClick={() => v.code && sock.current?.send({ action: 'rematch', code: v.code })}
               >
+                <RematchIcon />
                 {v.rematchYou ? 'Waiting for your friend…' : v.rematchThem ? 'Accept rematch' : 'Rematch'}
               </button>
-              <button type="button" class="btn wide ghost" onClick={() => navigate('/')}>
+              <button type="button" class="btn wide ghost with-icon" onClick={() => navigate('/')}>
+                <HomeIcon />
                 Home
               </button>
             </div>

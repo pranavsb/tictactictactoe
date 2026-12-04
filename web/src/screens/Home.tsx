@@ -1,39 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { LEVELS, normalizeCode, type Level, type Side } from '../game';
+import { ComputerIcon, FriendsIcon, KeyIcon, PassIcon, ResumeIcon } from '../components/Icons';
 import { roomActive } from '../online';
 import { go, navigate } from '../router';
 import { savedGame, seats, type SavedGame } from '../storage';
-
-// Inline icons: emoji render differently (or not at all) across devices.
-function ComputerIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </svg>
-  );
-}
-
-function FriendsIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
-      <circle cx="17" cy="9" r="2.8" />
-      <path d="M16 14.2a5 5 0 0 1 5.5 4.8" />
-    </svg>
-  );
-}
-
-function ResumeIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 12a9 9 0 1 0 3-6.7" />
-      <path d="M3 3v5h5" />
-      <path d="M10 9l5 3-5 3z" fill="currentColor" />
-    </svg>
-  );
-}
 
 function resumeHref(g: SavedGame): string {
   if (g.kind === 'online') return `/r/${g.code}`;
@@ -92,10 +62,12 @@ export function Home() {
           <FriendsIcon />
           Play a Friend
         </a>
-        <a class="btn wide ghost" href="/join" onClick={go('/join')}>
+        <a class="btn wide ghost with-icon" href="/join" onClick={go('/join')}>
+          <KeyIcon />
           Join with Code
         </a>
-        <a class="btn wide ghost" href="/play/local" onClick={go('/play/local')}>
+        <a class="btn wide ghost with-icon" href="/play/local" onClick={go('/play/local')}>
+          <PassIcon />
           Pass and Play
         </a>
       </nav>
