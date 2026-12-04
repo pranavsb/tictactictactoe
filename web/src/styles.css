@@ -70,7 +70,7 @@ a { color: inherit; }
 
 /* Layout */
 .top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
-.brand { font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
+.brand { font-weight: 800; text-decoration: none; letter-spacing: 0.02em; white-space: nowrap; }
 main { max-width: 640px; margin: 0 auto; padding: 8px 14px 32px; display: flex; flex-direction: column; gap: 14px; }
 .home, .setup, .join { max-width: 420px; }
 .lede, .muted { color: var(--muted); margin: 0; }
