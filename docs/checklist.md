@@ -40,6 +40,7 @@ Checked by tapping through the app in a headless phone-sized browser (390×844, 
 | Bug | Fix |
 |---|---|
 | Offline play never worked: the service worker's cache stayed empty | De-duplicate the precache list; ignore `Vary` on lookups (`0d86e7c`) |
+| Continue your game showed with no real game: vs computer as O after only the computer's opening, and online as soon as a friend joined | Save only after the player's own first move (online: after the first move in the room); drop online saves older than 24 h, when the room is deleted |
 
 ## Not checked here
 

@@ -53,15 +53,15 @@ export function Room({ initialCode }: { initialCode: string }) {
           setV((s) => ({ ...s, error: null }));
           break;
         case 'gameStart':
-          savedGame.set({ kind: 'online', code: m.code });
           setV((s) => ({ ...s, you: m.you, moves: [], ended: null, error: null }));
           break;
         case 'state': {
           const ended = m.outcome === 'ongoing' ? null : m.outcome;
           // The seat key stays (rooms expire in 24 h) so a refresh can still rematch.
-          if (ended) {
+          // Saved only while the game is live and someone has moved.
+          if (ended || !m.you || m.moves.length === 0) {
             savedGame.clearIf((g) => g.kind === 'online' && g.code === m.code);
-          } else savedGame.set({ kind: 'online', code: m.code });
+          } else savedGame.set({ kind: 'online', code: m.code, savedAt: Date.now() });
           setV((s) => ({
             ...s,
             you: m.you ?? s.you,
