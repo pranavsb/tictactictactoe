@@ -10,6 +10,7 @@ aws-sdk-apigatewaymanagement = "1.103.0"
 aws-sdk-dynamodb = "1.116.0"
 aws_lambda_events = { version = "1.2.1", default-features = false, features = ["apigw"] }
 base64 = "0.23.1"
+engine = { version = "0.1.0", path = "../engine" }
 futures-util = "0.3.34"
 hex = "0.4.3"
 lambda_runtime = "1.5.0"

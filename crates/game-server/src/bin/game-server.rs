@@ -51,6 +51,7 @@ async fn main() -> Result<(), lambda_runtime::Error> {
         let app = App {
             store: store.clone(),
             outbox: GatewayOutbox { client: aws_sdk_apigatewaymanagement::Client::from_conf(mgmt) },
+            clock: game_server::now_secs,
         };
         app.handle(Event { route, conn: &conn, body: ev.payload.body.as_deref() }).await?;
         let mut resp = ApiGatewayProxyResponse::default();

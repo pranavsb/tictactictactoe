@@ -21,6 +21,8 @@ export type ServerMsg =
       you?: Side;
       opponentConnected: boolean;
       disconnectedAt?: number;
+      rematchYou: boolean;
+      rematchThem: boolean;
     }
   | { type: 'error'; code: string; message: string };
 

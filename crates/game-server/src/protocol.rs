@@ -10,6 +10,15 @@ pub enum ClientMsg {
     CreateRoom,
     #[serde(rename_all = "camelCase")]
     JoinRoom { code: String },
+    #[serde(rename_all = "camelCase")]
+    Rejoin { code: String, seat_token: String },
+    /// `version` is the room version the client last saw.
+    #[serde(rename_all = "camelCase")]
+    Move { code: String, mv: u8, version: i64 },
+    #[serde(rename_all = "camelCase")]
+    ClaimForfeit { code: String },
+    #[serde(rename_all = "camelCase")]
+    Rematch { code: String },
 }
 
 /// Server -> client.
@@ -21,9 +30,27 @@ pub enum ServerMsg {
     RoomCreated { code: String, seat_token: String },
     #[serde(rename_all = "camelCase")]
     Joined { code: String, seat_token: String },
-    /// Sent to both players when the second one joins.
+    /// Sent to both players when a game starts (first join, or rematch).
     #[serde(rename_all = "camelCase")]
     GameStart { code: String, you: Side },
+    /// The whole game, from one player's view.
+    #[serde(rename_all = "camelCase")]
+    State {
+        code: String,
+        moves: Vec<u8>,
+        version: i64,
+        /// `ongoing`, `X`, `O`, `draw`, or `forfeitX` / `forfeitO` (that side forfeited).
+        outcome: String,
+        /// Absent until a second player joins and sides are picked.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        you: Option<Side>,
+        opponent_connected: bool,
+        /// Epoch seconds when the opponent dropped, if they did.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        disconnected_at: Option<i64>,
+        rematch_you: bool,
+        rematch_them: bool,
+    },
     #[serde(rename_all = "camelCase")]
     Error { code: ErrorCode, message: String },
 }
@@ -41,6 +68,12 @@ impl Side {
             Side::O => Side::X,
         }
     }
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Side::X => "X",
+            Side::O => "O",
+        }
+    }
 }
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +82,11 @@ pub enum ErrorCode {
     BadRequest,
     RoomNotFound,
     RoomFull,
+    NotYourTurn,
+    IllegalMove,
+    StaleVersion,
+    BadSeat,
+    TooEarly,
     Internal,
 }
 
