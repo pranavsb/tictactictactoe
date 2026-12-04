@@ -173,10 +173,11 @@ All frames are JSON text, one object per frame. API Gateway routes every client 
 | `ping` | — | Built |
 | `createRoom` | — | Built |
 | `joinRoom` | `code` (case-insensitive) | Built |
-| `rejoin` | `code`, `seatToken` | Designed |
-| `move` | `code`, `mv` (0–80), `version` | Designed |
-| `claimForfeit` | `code` | Designed |
-| `rematch` | `code` | Designed |
+| `rejoin` | `code`, `seatToken` | Built |
+| `move` | `code`, `mv` (0–80), `version` | Built |
+| `claimForfeit` | `code` | Built |
+| `rematch` | `code` | Built |
+| `roomStatus` | `code`, `seatToken` | Built: answers `roomStatus { active }`; true only for a seated player in a started, ongoing, unexpired room |
 | `resign` | `code` | Designed |
 
 ### 3.2 Server → client
@@ -187,7 +188,8 @@ All frames are JSON text, one object per frame. API Gateway routes every client 
 | `roomCreated` | `code`, `seatToken` | Built |
 | `joined` | `code`, `seatToken` | Built |
 | `gameStart` | `code`, `you` (`"X"`/`"O"`) | Built |
-| `state` | `code`, `moves`, `version`, `outcome`, `opponentConnected`, `disconnectedAt?` | Designed |
+| `state` | `code`, `moves`, `version`, `outcome`, `you?`, `opponentConnected`, `disconnectedAt?`, `rematchYou`, `rematchThem` | Built |
+| `roomStatus` | `code`, `active` | Built |
 | `error` | `code`, `message` | Built |
 
 Error codes: `BAD_REQUEST`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `INTERNAL` (built); `NOT_YOUR_TURN`, `ILLEGAL_MOVE`, `STALE_VERSION`, `BAD_SEAT`, `TOO_EARLY` (designed).

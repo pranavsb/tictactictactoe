@@ -199,7 +199,21 @@ impl<O: Outbox> App<O> {
             ClientMsg::Move { code, mv, version } => self.play(conn, &code, mv, version).await,
             ClientMsg::ClaimForfeit { code } => self.claim_forfeit(conn, &code).await,
             ClientMsg::Rematch { code } => self.rematch(conn, &code).await,
+            ClientMsg::RoomStatus { code, seat_token } => self.room_status(&code, &seat_token).await,
         }
+    }
+
+    /// Whether this seat's game is still on. The server alone decides how long
+    /// a room lives (`ROOM_TTL_SECS`), so clients never hard-code it.
+    async fn room_status(&self, code: &str, token: &str) -> Result<Option<ServerMsg>> {
+        let code = code.trim().to_ascii_uppercase();
+        let room = if valid_code(&code) { self.store.get_room(&code).await? } else { None };
+        let hash = hash_token(token);
+        let active = room.is_some_and(|r| {
+            let seated = r.host_hash == hash || r.guest_hash.as_deref() == Some(hash.as_str());
+            seated && r.started() && r.outcome == "ongoing" && (self.clock)() < r.expires_at
+        });
+        Ok(Some(ServerMsg::RoomStatus { code, active }))
     }
 
     async fn create(&self, conn: &str) -> Result<Option<ServerMsg>> {
@@ -506,6 +520,7 @@ mod tests {
             guest_gone_at: None,
             rematch_host: false,
             rematch_guest: false,
+            expires_at: i64::MAX,
         };
         let j = serde_json::to_value(state_for(&room, Seat::Host)).unwrap();
         assert!(j.get("you").is_none());

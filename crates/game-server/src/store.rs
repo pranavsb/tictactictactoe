@@ -84,6 +84,8 @@ pub struct Room {
     pub guest_gone_at: Option<i64>,
     pub rematch_host: bool,
     pub rematch_guest: bool,
+    /// Epoch seconds. DynamoDB TTL may delete late, so readers check this too.
+    pub expires_at: i64,
 }
 
 impl Room {
@@ -342,5 +344,6 @@ fn parse_room(code: &str, it: &HashMap<String, AV>) -> Result<Room> {
         guest_gone_at: get_n(it, "guestGoneAt"),
         rematch_host: get_bool(it, "rematchHost"),
         rematch_guest: get_bool(it, "rematchGuest"),
+        expires_at: get_n(it, "expiresAt").unwrap_or(i64::MAX),
     })
 }

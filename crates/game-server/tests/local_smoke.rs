@@ -61,6 +61,16 @@ async fn full_online_flow() {
     let mut version = state["version"].as_i64().unwrap();
     until(&mut guest, "state").await;
 
+    // Status: active for a seated player as soon as both joined; nothing leaks for a wrong key.
+    let mut probe = open().await;
+    send(&mut probe, json!({"action": "roomStatus", "code": code, "seatToken": guest_token})).await;
+    assert_eq!(recv(&mut probe).await, json!({"type": "roomStatus", "code": code, "active": true}));
+    send(&mut probe, json!({"action": "roomStatus", "code": code, "seatToken": "nope"})).await;
+    assert_eq!(recv(&mut probe).await["active"], false);
+    send(&mut probe, json!({"action": "roomStatus", "code": "ZZZZZZ", "seatToken": guest_token})).await;
+    assert_eq!(recv(&mut probe).await["active"], false);
+    drop(probe);
+
     // Room full, bad codes, junk.
     let mut third = open().await;
     send(&mut third, json!({"action": "joinRoom", "code": code})).await;
