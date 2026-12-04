@@ -37,7 +37,7 @@ The player picks a level and a side (X or O). The computer thinks in a backgroun
 | Easy | Adults new to the game | Takes small-board wins, blocks half the time, otherwise random. Ignores where it sends you. | 70–80% for a new player |
 | Medium | Players who have played a few times | Scores every move one step ahead and picks the best, with 15% random moves. | ~50% for a returning player |
 | Hard | Players who want a challenge | Tree search for ~1 second | Strong players win sometimes |
-| Legend | Players who beat Hard, or want to study strong play | Tree search that proves forced wins and losses, keeps its work between moves, ~3 seconds | Rare |
+| Legend | Players who beat Hard, or want to study strong play | Neural-net-guided tree search that proves forced wins and losses, keeps its work between moves, ~3 seconds | Rare |
 
 \* These are design targets, not measurements. Playtests will tune them (open question O3).
 
@@ -46,6 +46,8 @@ The player picks a level and a side (X or O). The computer thinks in a backgroun
 **Why thinking time is the dial for Hard.** In our tests, a search three times longer won 13 games, lost 1, and drew 6 out of 20. More time means a stronger computer, with no extra code.
 
 **Why Legend is more than "Hard with more time".** In equal-time tests, the version that proves forced wins and losses scored 68% against plain search over 40 games. That is about two standard errors above an even 50%. Smarter random play-outs gave no clear gain (52%), so Legend does not use them.
+
+**Why Legend uses a neural net.** A small net (63k weights, 51 KB download) trained on our own search's games replaces random play-outs. Over 400 games at 1 second a move, it scored 81% (int8 weights, as shipped) against the solver-only Legend. The net loads only when Legend is picked, so it doesn't slow the first visit.
 
 ### Undo (F13)
 
@@ -157,6 +159,5 @@ Candidates once version 1 is live, roughly in order of value:
 | Mistake review | Legend marks the moves where the win slipped away |
 | Local win statistics | Stored in the browser only |
 | Other languages | Captions are short, so translation is cheap |
-| Neural-net Legend | Only if a feasibility study shows a clear strength gain within the size budget |
 
 Not planned: quick-match queue, leaderboards, accounts, chat. See [requirements.md](requirements.md#6-out-of-scope-for-version-1).

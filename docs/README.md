@@ -14,7 +14,7 @@ TicTacTicTacToe is a small, fast website for playing Ultimate TicTacToe against 
 | Part | State |
 |---|---|
 | Rules engine (Rust) | Built, unit tested |
-| Computer players (Easy, Medium, Hard, Legend) | Built in `crates/engine/src/ai.rs`, 10 tests |
+| Computer players (Easy, Medium, Hard, Legend) | Built in `crates/engine/src/ai.rs`; Legend's neural net in `crates/engine/src/nn.rs` |
 | Game server: ping, create room, join room | Built, tested end to end locally |
 | Game server: moves, rejoin, forfeit, rematch | Designed, not built |
 | AWS infrastructure (CDK) | Built, unit tested, deployed to AWS Emulator |

@@ -121,7 +121,14 @@ Plays the top score; 15% of the time plays a random legal move. The weights are 
 - Expand all children at once. Play out at random to the end. Score win = 1, draw = 0.5, loss = 0.
 - Pick the most-visited root child. Budget ~1 s.
 
-**Legend** — MCTS-Solver plus tree reuse:
+**Legend** — neural-net PUCT plus the MCTS-Solver proof logic and tree reuse (`crates/engine/src/nn.rs`):
+- Net: 199 sparse binary inputs → 256 → 32 → 32 (clipped ReLU), value head (tanh) and policy head (81 logits). 63,186 weights.
+- Weights: `web/public/nets/legend-r1.i8`, int8 with one f32 scale per row; 64,592 bytes, 51,040 gzipped. Fetched by the worker on the first Legend move, cached by the service worker.
+- Search: PUCT with prior from the policy head, leaf value from the value head, c_puct 1.0, first-play urgency = parent Q − 0.2. Proven wins and losses override Q as in MCTS-Solver. Settings were frozen before the 400-game test.
+- Training: 1.6M positions from 200k self-play games labelled by MCTS-Solver, all in-house, CPU only. Details and reproduce steps: `ultimate-tictactoe/research/nn-experiment-results.md`.
+- Fallback: if the weights fail to load, Legend runs MCTS-Solver below.
+
+**MCTS-Solver** (Legend's fallback) — MCTS-Solver plus tree reuse:
 - Same as Hard, plus each node carries `proven ∈ {win, loss, unknown}` for the player who moved into it.
 - A child that ends the game with a win is proven at once. A node with any proven-win child is a proven loss for the player before it. A node whose children are all proven losses is a proven win.
 - Selection never enters a proven-loss child and always takes a proven-win child.
@@ -383,7 +390,6 @@ AWS Emulator cannot yet open WebSocket connections or run compiled Lambdas (its 
 
 ### 8.3 Still to add
 
-- Engine tests for each computer level, including "Legend never misses a win in one".
 - Strength checks in CI: Legend vs Hard at equal time must stay above a set score.
 - Server tests for moves, races (two moves at once), rejoin and forfeit.
 - Browser tests for the board, keyboard play and the rules tour.

@@ -1,6 +1,7 @@
 //! Browser bindings for the engine. Games cross the boundary as a move list
 //! (`Uint8Array`, one byte per move), so the engine stays the only rules code.
 use engine::ai::{self, Rng, Searcher};
+use engine::nn::{Net, NetSearcher};
 use engine::{Board, Outcome, Player};
 use wasm_bindgen::prelude::*;
 
@@ -44,6 +45,70 @@ pub fn quick_move(moves: &[u8], level: u8, seed: u32) -> i32 {
         _ => ai::medium_move(&b, &mut rng),
     };
     mv.map_or(-1, i32::from)
+}
+
+thread_local! {
+    /// Legend's net, loaded once per worker and kept for the page's life.
+    static NET: std::cell::Cell<Option<&'static Net>> = const { std::cell::Cell::new(None) };
+}
+
+/// Loads Legend's weights (a UTNN file). Returns false if the file is bad.
+#[wasm_bindgen]
+pub fn load_net(bytes: &[u8]) -> bool {
+    match Net::from_bytes(bytes) {
+        Ok(n) => {
+            // One small net (~250 KB of f32) for the page's life; never freed on purpose.
+            NET.with(|c| c.set(Some(Box::leak(Box::new(n)))));
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+#[wasm_bindgen]
+pub fn net_loaded() -> bool {
+    NET.with(|c| c.get().is_some())
+}
+
+/// Legend's net-guided search. Same chunked API as `Ai`.
+#[wasm_bindgen]
+pub struct NetAi {
+    s: NetSearcher<'static>,
+}
+
+#[wasm_bindgen]
+impl NetAi {
+    /// Fails if `load_net` has not succeeded.
+    #[wasm_bindgen(constructor)]
+    pub fn new(moves: &[u8], seed: u32) -> Result<NetAi, JsError> {
+        let net = NET.with(|c| c.get()).ok_or_else(|| JsError::new("net not loaded"))?;
+        let b = Board::from_moves(moves).unwrap_or_default();
+        Ok(NetAi { s: NetSearcher::new(net, b, seed as u64) })
+    }
+
+    pub fn run(&mut self, iters: u32) {
+        self.s.run(iters);
+    }
+
+    pub fn proven(&self) -> bool {
+        self.s.is_proven()
+    }
+
+    pub fn best(&self) -> i32 {
+        self.s.best_move().map_or(-1, i32::from)
+    }
+
+    pub fn advance(&mut self, mv: u8) -> bool {
+        if self.s.board().is_legal(mv).is_err() {
+            return false;
+        }
+        self.s.advance(mv);
+        true
+    }
+
+    pub fn iterations(&self) -> f64 {
+        self.s.iterations() as f64
+    }
 }
 
 /// A tree search that the worker runs in small chunks until its time is up.
