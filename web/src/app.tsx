@@ -41,8 +41,12 @@ export function App() {
   return (
     <>
       <header class="top">
-        <a href="/" class="brand" onClick={go('/')}>
-          TicTacTicTacToe
+        <a href="/" class="brand" aria-label="TicTacTicTacToe, home" onClick={go('/')}>
+          <span class="mark-X">Tic</span>
+          <span class="mark-O">Tac</span>
+          <span class="mark-X">Tic</span>
+          <span class="mark-O">Tac</span>
+          <span>Toe</span>
         </a>
         <div class="row">
           <button type="button" class="icon-btn" aria-label="How to play" title="How to play" onClick={() => setShowTour(true)}>
