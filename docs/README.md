@@ -9,6 +9,7 @@ TicTacTicTacToe is a small, fast website for playing Ultimate TicTacToe against 
 | [design-high-level.md](design-high-level.md) | The big parts, how they connect, and why we chose them |
 | [design-low-level.md](design-low-level.md) | Data layouts, messages, algorithms, numbers, and tests |
 | [deploy.md](deploy.md) | How to deploy to real AWS (not done yet) |
+| [checklist.md](checklist.md) | Every feature, tapped through and checked off |
 
 ## Status (2026-12-03)
 
@@ -16,10 +17,9 @@ TicTacTicTacToe is a small, fast website for playing Ultimate TicTacToe against 
 |---|---|
 | Rules engine (Rust) | Built, unit tested |
 | Computer players (Easy, Medium, Hard, Legend) | Built in `crates/engine/src/ai.rs`; Legend's neural net in `crates/engine/src/nn.rs` |
-| Game server: ping, create room, join room | Built, tested end to end locally |
-| Game server: moves, rejoin, forfeit, rematch | Designed, not built |
+| Game server: rooms, moves, rejoin, forfeit, rematch | Built, tested end to end locally |
 | AWS infrastructure (CDK) | Built, unit tested, deployed to AWS Emulator |
-| Web app | Built (`web/`): all local features; online lobby works, online moves wait on the server |
-| GitHub Actions deploy | Role built; workflow not written |
+| Web app | Built (`web/`); every feature checked in `checklist.md` |
+| GitHub Actions deploy | Workflow and role written; not run (see `deploy.md`) |
 
 Planning notes, research and raw benchmark numbers are in [`../ultimate-tictactoe/`](../ultimate-tictactoe/).
