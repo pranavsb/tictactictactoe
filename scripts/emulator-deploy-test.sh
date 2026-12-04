@@ -22,8 +22,9 @@ cd infra
 echo "== cdk bootstrap"
 npx cdk bootstrap aws://000000000000/us-east-1 > /tmp/uttt-boot.log 2>&1 || { tail -20 /tmp/uttt-boot.log; exit 1; }
 
-# The emulator serves one region, so the game stack goes to us-east-1 here.
-ctx=(-c gameRegion=us-east-1 -c githubRepo=me/uttt)
+# The emulator serves one region, so every stack goes to us-east-1 here.
+# (No domain is passed, so the IAD-only certificate stack is not created.)
+ctx=(-c gameRegion=us-east-1 -c siteRegion=us-east-1 -c githubRepo=me/uttt)
 for s in UtttGame UtttSite UtttDeploy; do
   echo "== cdk deploy $s"
   npx cdk deploy "$s" --require-approval never "${ctx[@]}" > "/tmp/uttt-deploy-$s.log" 2>&1 \

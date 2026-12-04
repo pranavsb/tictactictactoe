@@ -11,6 +11,8 @@ export interface AppConfig {
   dns?: DnsConfig;
   /** Region for the WebSocket API, Lambda and table. */
   gameRegion: string;
+  /** Region for the site bucket and CloudFront distribution. */
+  siteRegion: string;
   stage: string;
   /** Folder with the Lambda `bootstrap` from `cargo lambda build --arm64`. */
   lambdaAsset: string;
@@ -35,6 +37,7 @@ export function readConfig(app: cdk.App): AppConfig {
     dns: domain && hostedZoneId ? { domain, hostedZoneId } : undefined,
     // Mumbai: closest region to the first players (India).
     gameRegion: ctx('gameRegion') ?? 'ap-south-1',
+    siteRegion: ctx('siteRegion') ?? ctx('gameRegion') ?? 'ap-south-1',
     stage: ctx('stage') ?? 'prod',
     lambdaAsset: ctx('lambdaAsset') ?? '../target/lambda/game-server',
     siteDir: ctx('siteDir'),

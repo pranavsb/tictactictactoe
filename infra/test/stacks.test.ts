@@ -3,6 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
+import { CertStack } from '../lib/cert-stack';
 import { DeployStack } from '../lib/deploy-stack';
 import { GameStack } from '../lib/game-stack';
 import { SiteStack } from '../lib/site-stack';
@@ -16,8 +17,34 @@ function fakeLambdaAsset(): string {
   return dir;
 }
 
+describe('CertStack + SiteStack across regions', () => {
+  const app = new cdk.App();
+  const cert = new CertStack(app, 'Cert', { env, dns, crossRegionReferences: true });
+  const site = new SiteStack(app, 'SiteBom', {
+    env: { ...env, region: 'ap-south-1' },
+    dns,
+    certificate: cert.certificate,
+    crossRegionReferences: true,
+  });
+
+  test('certificate is in us-east-1, site in ap-south-1', () => {
+    expect(cert.region).toBe('us-east-1');
+    expect(site.region).toBe('ap-south-1');
+    Template.fromStack(cert).hasResourceProperties('AWS::CertificateManager::Certificate', { DomainName: 'example.com' });
+    Template.fromStack(site).resourceCountIs('AWS::CertificateManager::Certificate', 0);
+  });
+
+  test('a custom domain without the certificate is refused', () => {
+    expect(() => new SiteStack(new cdk.App(), 'NoCert', { env, dns })).toThrow(/CertStack/);
+  });
+});
+
 describe('SiteStack', () => {
-  const t = Template.fromStack(new SiteStack(new cdk.App(), 'Site', { env, dns }));
+  const app = new cdk.App();
+  const cert = new CertStack(app, 'Cert', { env, dns, crossRegionReferences: true });
+  const t = Template.fromStack(
+    new SiteStack(app, 'Site', { env: { ...env, region: 'ap-south-1' }, dns, certificate: cert.certificate, crossRegionReferences: true }),
+  );
 
   test('bucket blocks all public access and needs TLS', () => {
     t.hasResourceProperties('AWS::S3::Bucket', {
