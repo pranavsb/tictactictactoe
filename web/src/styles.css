@@ -133,7 +133,7 @@ form { display: flex; flex-direction: column; gap: 10px; }
 }
 .small {
   position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; min-height: 0;
-  background: var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); transition: box-shadow 0.25s;
+  background: var(--line); border-radius: var(--r, 10px); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow 0.25s;
 }
 .small.glow { box-shadow: 0 0 0 3px var(--glow-ring), var(--shadow); }
 .small.glow .cell:not(.mark-X):not(.mark-O) { background: var(--glow); }
@@ -150,6 +150,13 @@ form { display: flex; flex-direction: column; gap: 10px; }
 @media (hover: hover) { .cell[aria-disabled='false']:hover { filter: brightness(0.93); } }
 .cell.mark-X, .cell.mark-O { animation: pop 0.18s ease-out; }
 .cell.last { box-shadow: inset 0 0 0 3px currentColor; }
+/* Corner cells follow the board's rounded corners, so the last-move and hint
+   outlines aren't clipped there. Must match .small's border-radius. */
+.small { --r: 10px; }
+.small > .cell:nth-child(1) { border-top-left-radius: var(--r); }
+.small > .cell:nth-child(3) { border-top-right-radius: var(--r); }
+.small > .cell:nth-child(7) { border-bottom-left-radius: var(--r); }
+.small > .cell:nth-child(9) { border-bottom-right-radius: var(--r); }
 .cell.hint { box-shadow: inset 0 0 0 3px var(--glow-ring); animation: pulse 1s ease-in-out infinite; }
 .big {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
