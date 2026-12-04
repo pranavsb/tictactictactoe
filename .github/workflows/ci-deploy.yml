@@ -1,0 +1,106 @@
+# Build, test and (on main) deploy. Not active until it is pushed to GitHub.
+#
+# Deploy runs only when these repo settings exist (Settings > Secrets and variables > Actions > Variables):
+#   AWS_DEPLOY_ROLE_ARN  output DeployRoleArn of the UtttDeploy stack
+#   DOMAIN               e.g. tictactictactoe.com
+#   HOSTED_ZONE_ID       Route 53 hosted zone ID for DOMAIN
+# Without them, the deploy job is skipped and nothing touches AWS.
+name: ci-deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  # Lock files were made on an Amazon desktop through CodeArtifact, a mirror of public npm.
+  # GitHub's runners use public npm; the tarballs and integrity hashes are identical.
+  NPM_MIRROR: https://amazon-149122183214.d.codeartifact.us-west-2.amazonaws.com/npm/shared/
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tools
+        run: |
+          pip install cargo-lambda
+          cargo install wasm-pack --locked
+      - name: Use public npm
+        run: sed -i "s#${NPM_MIRROR}#https://registry.npmjs.org/#g" web/package-lock.json infra/package-lock.json
+      - name: Rust tests
+        run: cargo test --workspace
+      - name: Web build and tests
+        working-directory: web
+        run: |
+          npm ci
+          npm run wasm
+          npx vitest run
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: CDK tests
+        working-directory: infra
+        run: |
+          npm ci
+          npx jest
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions:
+      contents: read
+      id-token: write # for the OIDC role; no AWS keys are stored
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tools
+        run: |
+          pip install cargo-lambda
+          cargo install wasm-pack --locked
+      - name: Use public npm
+        run: sed -i "s#${NPM_MIRROR}#https://registry.npmjs.org/#g" web/package-lock.json infra/package-lock.json
+      - name: Build Lambda
+        run: cargo lambda build --release --arm64 --bin game-server
+      - name: Build site
+        working-directory: web
+        env:
+          VITE_WS_URL: wss://api.${{ vars.DOMAIN }}
+        run: |
+          npm ci
+          npm run wasm
+          npm run build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Deploy
+        working-directory: infra
+        run: |
+          npm ci
+          npx cdk deploy UtttCert UtttGame UtttSite --require-approval never \
+            -c domain=${{ vars.DOMAIN }} \
+            -c hostedZoneId=${{ vars.HOSTED_ZONE_ID }} \
+            -c siteDir=../web/dist

@@ -8,6 +8,7 @@ TicTacTicTacToe is a small, fast website for playing Ultimate TicTacToe against 
 | [features.md](features.md) | Every feature in version 1, how it behaves, and what comes later |
 | [design-high-level.md](design-high-level.md) | The big parts, how they connect, and why we chose them |
 | [design-low-level.md](design-low-level.md) | Data layouts, messages, algorithms, numbers, and tests |
+| [deploy.md](deploy.md) | How to deploy to real AWS (not done yet) |
 
 ## Status (2026-12-03)
 
