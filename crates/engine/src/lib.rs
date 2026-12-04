@@ -6,6 +6,7 @@
 //! A move is `board * 9 + cell`, both 0..=8, numbered left to right, top to bottom.
 
 pub mod ai;
+pub mod nn;
 
 pub(crate) const LINES: [u16; 8] = [0x007, 0x038, 0x1C0, 0x049, 0x092, 0x124, 0x111, 0x054];
 pub(crate) const FULL: u16 = 0x1FF;

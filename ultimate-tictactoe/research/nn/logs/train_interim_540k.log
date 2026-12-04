@@ -1,0 +1,10 @@
+loaded train 513056 val 26944 positions in 0.4s; threads 2 batch 1024 epochs 16 lr 0.005 wd 0.0001 lambda 0.75 vcoef 1
+epoch 0 val vmse 0.2551 vmse_z 0.7276 vacc_z 0.503 vacc_t 0.503 ploss 2.0607 (target entropy 1.5013) top1 0.153
+epoch 1 lr 0.00499 train(aug) vmse 0.1842 ploss 2.0229 | val vmse 0.1649 vmse_z 0.6367 vacc_z 0.602 vacc_t 0.638 ploss 2.0101 (target entropy 1.5013) top1 0.270 | probe vmse 0.1625 ploss 2.0156 top1 0.273 | 38s
+epoch 2 lr 0.00490 train(aug) vmse 0.1544 ploss 1.9957 | val vmse 0.1483 vmse_z 0.6189 vacc_z 0.611 vacc_t 0.651 ploss 1.9901 (target entropy 1.5013) top1 0.288 | probe vmse 0.1426 ploss 1.9955 top1 0.285 | 73s
+epoch 3 lr 0.00471 train(aug) vmse 0.1422 ploss 1.9738 | val vmse 0.1402 vmse_z 0.6136 vacc_z 0.618 vacc_t 0.663 ploss 1.9697 (target entropy 1.5013) top1 0.317 | probe vmse 0.1353 ploss 1.9729 top1 0.316 | 108s
+epoch 4 lr 0.00443 train(aug) vmse 0.1372 ploss 1.9574 | val vmse 0.1376 vmse_z 0.6104 vacc_z 0.625 vacc_t 0.675 ploss 1.9544 (target entropy 1.5013) top1 0.340 | probe vmse 0.1328 ploss 1.9594 top1 0.337 | 143s
+epoch 5 lr 0.00408 train(aug) vmse 0.1335 ploss 1.9459 | val vmse 0.1341 vmse_z 0.6050 vacc_z 0.628 vacc_t 0.682 ploss 1.9424 (target entropy 1.5013) top1 0.355 | probe vmse 0.1293 ploss 1.9476 top1 0.356 | 180s
+epoch 6 lr 0.00366 train(aug) vmse 0.1307 ploss 1.9366 | val vmse 0.1333 vmse_z 0.6075 vacc_z 0.622 vacc_t 0.672 ploss 1.9312 (target entropy 1.5013) top1 0.372 | probe vmse 0.1265 ploss 1.9390 top1 0.365 | 215s
+epoch 7 lr 0.00319 train(aug) vmse 0.1280 ploss 1.9290 | val vmse 0.1282 vmse_z 0.6007 vacc_z 0.629 vacc_t 0.683 ploss 1.9279 (target entropy 1.5013) top1 0.373 | probe vmse 0.1232 ploss 1.9313 top1 0.372 | 251s
+epoch 8 lr 0.00270 train(aug) vmse 0.1259 ploss 1.9224 | val vmse 0.1275 vmse_z 0.6006 vacc_z 0.627 vacc_t 0.681 ploss 1.9216 (target entropy 1.5013) top1 0.381 | probe vmse 0.1213 ploss 1.9274 top1 0.380 | 285s

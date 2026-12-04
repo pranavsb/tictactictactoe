@@ -1,0 +1,22 @@
+excluded 197 distinct tuning openings
+arena: A=net:data/final/legend_r1.f32,1.0,0.2,1.0 B=solver openings=200 games=400 ms=1000 par=24
+[51s] 20/400 games: A 17 W, 0 L, 3 D, score 92.5%
+[85s] 40/400 games: A 31 W, 0 L, 9 D, score 88.8%
+[117s] 60/400 games: A 45 W, 0 L, 15 D, score 87.5%
+[148s] 80/400 games: A 57 W, 2 L, 21 D, score 84.4%
+[176s] 100/400 games: A 72 W, 3 L, 25 D, score 84.5%
+[208s] 120/400 games: A 89 W, 4 L, 27 D, score 85.4%
+[244s] 140/400 games: A 102 W, 5 L, 33 D, score 84.6%
+[279s] 160/400 games: A 113 W, 5 L, 42 D, score 83.8%
+[310s] 180/400 games: A 128 W, 5 L, 47 D, score 84.2%
+[339s] 200/400 games: A 143 W, 8 L, 49 D, score 83.8%
+[374s] 220/400 games: A 159 W, 8 L, 53 D, score 84.3%
+[402s] 240/400 games: A 172 W, 9 L, 59 D, score 84.0%
+[437s] 260/400 games: A 188 W, 10 L, 62 D, score 84.2%
+[465s] 280/400 games: A 201 W, 11 L, 68 D, score 83.9%
+[500s] 300/400 games: A 214 W, 13 L, 73 D, score 83.5%
+[530s] 320/400 games: A 227 W, 14 L, 79 D, score 83.3%
+[567s] 340/400 games: A 240 W, 14 L, 86 D, score 83.2%
+[594s] 360/400 games: A 253 W, 15 L, 92 D, score 83.1%
+[630s] 380/400 games: A 267 W, 15 L, 98 D, score 83.2%
+[680s] 400/400 games: A 282 W, 15 L, 103 D, score 83.4%

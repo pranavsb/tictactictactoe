@@ -1,0 +1,14 @@
+loaded train 199784 val 10520 positions in 0.2s; threads 2 batch 1024 epochs 8 lr 0.002 wd 0.0001 lambda 0.75 vcoef 1
+epoch 0 val vmse 0.2553 vmse_z 0.7310 vacc_z 0.503 vacc_t 0.502 ploss 2.0584 (target entropy 1.4992) top1 0.152
+epoch 1 lr 0.00200 train(aug) vmse 0.2035 ploss 2.0345 | val vmse 0.1814 vmse_z 0.6572 vacc_z 0.588 vacc_t 0.621 ploss 2.0270 (target entropy 1.4992) top1 0.247 | probe vmse 0.1863 ploss 2.0251 top1 0.254 | 16s
+epoch 2 lr 0.00187 train(aug) vmse 0.1748 ploss 2.0228 | val vmse 0.1732 vmse_z 0.6474 vacc_z 0.602 vacc_t 0.637 ploss 2.0210 (target entropy 1.4992) top1 0.260 | probe vmse 0.1769 ploss 2.0190 top1 0.262 | 30s
+epoch 3 lr 0.00158 train(aug) vmse 0.1695 ploss 2.0147 | val vmse 0.1668 vmse_z 0.6400 vacc_z 0.611 vacc_t 0.648 ploss 2.0130 (target entropy 1.4992) top1 0.270 | probe vmse 0.1698 ploss 2.0093 top1 0.271 | 43s
+epoch 4 lr 0.00119 train(aug) vmse 0.1646 ploss 2.0047 | val vmse 0.1613 vmse_z 0.6353 vacc_z 0.606 vacc_t 0.645 ploss 2.0028 (target entropy 1.4992) top1 0.268 | probe vmse 0.1654 ploss 1.9984 top1 0.275 | 58s
+epoch 5 lr 0.00077 train(aug) vmse 0.1593 ploss 1.9961 | val vmse 0.1576 vmse_z 0.6310 vacc_z 0.619 vacc_t 0.655 ploss 1.9953 (target entropy 1.4992) top1 0.285 | probe vmse 0.1601 ploss 1.9909 top1 0.289 | 72s
+epoch 6 lr 0.00039 train(aug) vmse 0.1562 ploss 1.9905 | val vmse 0.1570 vmse_z 0.6296 vacc_z 0.613 vacc_t 0.649 ploss 1.9917 (target entropy 1.4992) top1 0.281 | probe vmse 0.1587 ploss 1.9866 top1 0.284 | 86s
+epoch 7 lr 0.00013 train(aug) vmse 0.1537 ploss 1.9868 | val vmse 0.1548 vmse_z 0.6277 vacc_z 0.617 vacc_t 0.655 ploss 1.9888 (target entropy 1.4992) top1 0.283 | probe vmse 0.1560 ploss 1.9849 top1 0.289 | 100s
+epoch 8 lr 0.00004 train(aug) vmse 0.1526 ploss 1.9857 | val vmse 0.1541 vmse_z 0.6275 vacc_z 0.611 vacc_t 0.649 ploss 1.9884 (target entropy 1.4992) top1 0.282 | probe vmse 0.1551 ploss 1.9844 top1 0.289 | 114s
+best val: vmse 0.1541 vmse_z 0.6275 vacc_z 0.611 vacc_t 0.649 ploss 1.9884 (target entropy 1.4992) top1 0.282
+best val, f16 weights: vmse 0.1541 vmse_z 0.6275 vacc_z 0.610 vacc_t 0.649 ploss 1.9884 (target entropy 1.4992) top1 0.282
+best val, int8 weights: vmse 0.1540 vmse_z 0.6274 vacc_z 0.610 vacc_t 0.650 ploss 1.9884 (target entropy 1.4992) top1 0.283
+DONE 117s
