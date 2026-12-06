@@ -17,6 +17,15 @@ test('Legend still plays if the net fails to load', async ({ page }) => {
   await expect(page.locator('.cell.mark-O')).toHaveCount(1, { timeout: 10_000 });
 });
 
+test('Hint vs Hard uses the Legend net', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('uttt.tourSeen', 'true'));
+  await page.goto('/play/computer?level=hard&side=X');
+  const net = page.waitForResponse((r) => r.url().endsWith('/nets/legend-r1.i8'));
+  await page.getByRole('button', { name: 'Hint' }).click();
+  expect((await net).status()).toBe(200);
+  await expect(page.locator('.cell.hint')).toHaveCount(1, { timeout: 10_000 });
+});
+
 test('the net is not part of the first load', async ({ page }) => {
   const urls: string[] = [];
   page.on('request', (r) => urls.push(r.url()));

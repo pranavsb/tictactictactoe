@@ -51,7 +51,12 @@ export function computerMove(moves: readonly number[], level: Level): Promise<nu
   return ask({ kind: 'think', moves: [...moves], level, ms: THINK_MS[level] });
 }
 
-/** A hint from the Hard search. */
-export function hintMove(moves: readonly number[]): Promise<number> {
-  return ask({ kind: 'think', moves: [...moves], level: 'hard', ms: THINK_MS.hard, hint: true });
+/**
+ * A hint. Against Hard and Legend it comes from Legend's search, so the hint
+ * is at least as strong as the computer you face. Against Easy and Medium the
+ * Hard search is plenty, and it answers in 1 s instead of 3 s.
+ */
+export function hintMove(moves: readonly number[], vs: Level): Promise<number> {
+  const level: Level = vs === 'hard' || vs === 'legend' ? 'legend' : 'hard';
+  return ask({ kind: 'think', moves: [...moves], level, ms: THINK_MS[level], hint: true });
 }
