@@ -40,8 +40,11 @@ function ask(req: Omit<WorkerRequest, 'id'>): Promise<number> {
   });
 }
 
-/** Thinking time per level, in ms. Hard and Legend are tuned on desktop; see docs. */
-export const THINK_MS: Record<Level, number> = { easy: 400, medium: 500, hard: 1000, legend: 3000 };
+/**
+ * Search time per level, in ms. Easy and Medium don't search, so they reply at once.
+ * Hard and Legend are tuned on desktop; see docs.
+ */
+export const THINK_MS: Record<Level, number> = { easy: 0, medium: 0, hard: 1000, legend: 3000 };
 
 /** The computer's move. Resolves to -1 if the game is over. */
 export function computerMove(moves: readonly number[], level: Level): Promise<number> {
