@@ -48,7 +48,7 @@ The board is a 3×3 grid of small boards. Each small board is a 3×3 grid of cel
 | F4 | **Hard** suits players who want a challenge. It runs a tree search (Monte Carlo Tree Search) for about 1 second per move. |
 | F5 | **Legend** suits players who have beaten Hard. A small neural net, trained in-house, guides a tree search that also proves forced wins and losses. It keeps its search between moves and thinks for about 3 seconds. It plays the same way as X or as O. If the net can't load, it falls back to MCTS-Solver. |
 | F13 | Undo works on every computer level, one move back at a time. Not online. |
-| F14 | A hint button asks the Hard computer for a good move. |
+| F14 | A hint button shows a good move: Hard's search vs Easy/Medium, Legend's search vs Hard/Legend. |
 | F15 | A game against the computer survives a page refresh. |
 
 ### Playing a friend online

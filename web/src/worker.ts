@@ -79,9 +79,10 @@ async function think(req: WorkerRequest): Promise<number> {
   if (req.level === 'easy' || req.level === 'medium') {
     return quick_move(Uint8Array.from(req.moves), req.level === 'easy' ? 0 : 1, seed());
   }
+  const useNet = req.level === 'legend' && (await loadNet());
+  // Legend's own moves reuse its kept tree; hints get a throwaway search.
   const legend = req.level === 'legend' && !req.hint;
-  const useNet = legend && (await loadNet());
-  const search = legend ? legendSearch(req.moves, useNet) : freshSearch(req.moves, req.level, false);
+  const search = legend ? legendSearch(req.moves, useNet) : freshSearch(req.moves, req.level, useNet);
   const chunk = useNet ? NET_CHUNK : CHUNK;
   while (performance.now() - started < req.ms && !search.proven()) search.run(chunk);
   const mv = search.best();

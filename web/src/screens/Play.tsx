@@ -119,7 +119,7 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
 
   const askHint = async () => {
     setHinting(true);
-    const mv = await hintMove(moves);
+    const mv = await hintMove(moves, level);
     setHinting(false);
     if (mv >= 0) setHint(mv);
   };

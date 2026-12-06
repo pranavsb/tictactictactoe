@@ -55,7 +55,7 @@ Undo takes back your last move and the computer's reply. It works on every compu
 
 ### Hint (F14)
 
-The hint button asks the Hard computer for a move and highlights that cell. It works at every level. On Hard and Legend, a hint takes about a second.
+The hint button highlights one good move. It works at every level. Against Easy and Medium, the Hard search picks it in about 1 s. Against Hard and Legend, Legend's own search (with its neural net) picks it in about 3 s, so the hint is at least as strong as the computer you face.
 
 ### Resume after refresh (F15)
 
