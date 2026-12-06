@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { LEVELS, normalizeCode, type Level, type Side } from '../game';
-import { ComputerIcon, FriendsIcon, KeyIcon, PassIcon, ResumeIcon } from '../components/Icons';
+import { ComputerIcon, EnterIcon, FriendsIcon, KeyIcon, PassIcon, PlayIcon, ResumeIcon } from '../components/Icons';
 import { roomActive } from '../online';
 import { go, navigate } from '../router';
 import { savedGame, seats, type SavedGame } from '../storage';
@@ -107,7 +107,8 @@ export function Setup() {
           ))}
         </div>
       </fieldset>
-      <button type="button" class="btn wide" onClick={start}>
+      <button type="button" class="btn wide with-icon" onClick={start}>
+        <PlayIcon />
         Start
       </button>
     </main>
@@ -150,7 +151,8 @@ export function Join() {
             That doesn't look like a room code.
           </p>
         )}
-        <button type="submit" class="btn wide">
+        <button type="submit" class="btn wide with-icon">
+          <EnterIcon />
           Join
         </button>
       </form>

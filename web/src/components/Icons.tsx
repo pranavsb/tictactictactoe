@@ -136,3 +136,65 @@ export function PassIcon() {
     </Icon>
   );
 }
+
+/** New game: a plus in a rounded square (a fresh board). */
+export function NewGameIcon() {
+  return (
+    <Icon>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M12 8v8M8 12h8" />
+    </Icon>
+  );
+}
+
+/** Undo: a curved arrow pointing back. */
+export function UndoIcon() {
+  return (
+    <Icon>
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </Icon>
+  );
+}
+
+/** Join: an arrow going into a door. */
+export function EnterIcon() {
+  return (
+    <Icon>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="M10 16l4-4-4-4M14 12H4" />
+    </Icon>
+  );
+}
+
+/** Share link: three dots joined by lines. */
+export function ShareIcon() {
+  return (
+    <Icon>
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+    </Icon>
+  );
+}
+
+/** Link copied: a check mark. */
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="M5 12l5 5 9-10" />
+    </Icon>
+  );
+}
+
+/** Claim the win: a trophy. */
+export function TrophyIcon() {
+  return (
+    <Icon>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+      <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" />
+      <path d="M12 13v4M8 20h8M10 17h4" />
+    </Icon>
+  );
+}

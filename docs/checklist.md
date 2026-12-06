@@ -15,7 +15,7 @@ Checked by tapping through the app in a headless phone-sized browser (390×844, 
 - [x] Continue your game · vs Easy restores the board after leaving
 - [x] Pass and play alternates X and O; Continue then points to it
 - [x] Play as O vs Medium: computer moves first
-- [x] Hard replies in ~1.3 s; no Undo on Hard
+- [x] Hard replies in ~1 s; Undo goes back one move only
 - [x] Legend loads its net (HTTP 200) and replies in ~3.3 s
 - [x] Keyboard: arrows move focus, Enter plays
 - [x] Game over: winner shown, win line drawn, Play again above the replay bar, replay steps back and forward, Play again clears the board

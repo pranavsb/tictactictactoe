@@ -51,7 +51,7 @@ The player picks a level and a side (X or O). The computer thinks in a backgroun
 
 ### Undo (F13)
 
-Undo takes back your last move and the computer's reply. It is available on **Easy and Medium only**. Hard and Legend have no undo, so beating them means something.
+Undo takes back your last move and the computer's reply. It works on every computer level, one move at a time: after one undo, it waits until you play again. Online games have no undo.
 
 ### Hint (F14)
 
