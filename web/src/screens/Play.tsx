@@ -1,7 +1,7 @@
 // Games on this device: against the computer, or pass and play.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
-import { HomeIcon, PauseIcon, PlayAgainIcon, PlayIcon, ReplayIcon } from '../components/Icons';
+import { BulbIcon, HomeIcon, PauseIcon, PlayAgainIcon, PlayIcon, ReplayIcon } from '../components/Icons';
 import { computerMove, gameState, hintMove, legalMoves } from '../engine';
 import { LEVELS, undoCount, type Level, type Side } from '../game';
 import { navigate } from '../router';
@@ -141,7 +141,8 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
       {!over ? (
         <div class="row controls">
           {mode === 'computer' && (
-            <button type="button" class="btn ghost" disabled={!canPlay || hinting} onClick={askHint}>
+            <button type="button" class="btn ghost with-icon" disabled={!canPlay || hinting} onClick={askHint}>
+              <BulbIcon />
               {hinting ? 'Thinking…' : 'Hint'}
             </button>
           )}
