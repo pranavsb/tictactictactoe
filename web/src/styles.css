@@ -123,7 +123,9 @@ form { display: flex; flex-direction: column; gap: 10px; }
 .end-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; width: var(--board-w, min(94vw, 600px)); margin: 0 auto; }
 .big-cta { font-size: 1.15rem; padding: 16px; }
 .replay { width: min(94vw, 600px); margin: 0 auto; }
-.replay input[type='range'] { flex: 1; accent-color: var(--accent); }
+.replay input[type='range'] { flex: 1; min-width: 60px; accent-color: var(--accent); }
+.replay-row { flex-wrap: nowrap; }
+.replay-auto { min-width: 104px; }
 
 .board {
   --size: min(94vw, calc(100dvh - 210px), 600px);

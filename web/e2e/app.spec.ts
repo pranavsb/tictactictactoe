@@ -127,6 +127,33 @@ test('Continue disappears once the game is over', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Continue your game/ })).toHaveCount(0);
 });
 
+test('animated replay: plays from the start, pauses, resumes, ends', async ({ page }) => {
+  await open(page, '/play/local');
+  for (let i = 0; i < 81 && !(await page.getByRole('button', { name: 'Play again' }).isVisible()); i++) {
+    await playable(page).first().click();
+  }
+  const total = await marks(page).count();
+  const label = page.getByText(/Replay: move \d+ of/);
+  const slider = page.getByLabel(/Replay: move/);
+
+  await page.getByRole('button', { name: 'Replay from the start' }).click();
+  await expect(label).toContainText(`move 0 of ${total}`);
+  await expect(label).toContainText(`move 2 of ${total}`, { timeout: 3000 }); // it moves on its own
+
+  await page.getByRole('button', { name: 'Pause replay' }).click();
+  const at = Number(await slider.inputValue());
+  await page.waitForTimeout(1500);
+  expect(Number(await slider.inputValue())).toBe(at); // paused: no change
+  expect(await marks(page).count()).toBe(at);
+
+  await page.getByRole('button', { name: 'Resume replay' }).click();
+  await expect(slider).not.toHaveValue(String(at), { timeout: 3000 });
+
+  // Stepping by hand pauses it.
+  await page.getByRole('button', { name: 'Next move' }).click();
+  await expect(page.getByRole('button', { name: 'Resume replay' })).toBeVisible();
+});
+
 test('keyboard: arrows move focus, Enter plays', async ({ page }) => {
   await open(page, '/play/local');
   await page.locator('[data-mv="40"]').focus();

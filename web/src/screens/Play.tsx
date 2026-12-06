@@ -1,7 +1,7 @@
 // Games on this device: against the computer, or pass and play.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
-import { HomeIcon, PlayAgainIcon } from '../components/Icons';
+import { HomeIcon, PauseIcon, PlayAgainIcon, PlayIcon, ReplayIcon } from '../components/Icons';
 import { computerMove, gameState, hintMove, legalMoves } from '../engine';
 import { LEVELS, undoCount, type Level, type Side } from '../game';
 import { navigate } from '../router';
@@ -14,6 +14,12 @@ interface Props {
   initialMoves?: number[];
 }
 
+/**
+ * Animated replay speed. 600 ms per move: long enough to see each mark land and
+ * which board it sends the opponent to; a typical 50-move game replays in 30 s.
+ */
+const REPLAY_STEP_MS = 600;
+
 const buzz = () => navigator.vibrate?.(15);
 
 export function Play({ mode, level, human, initialMoves = [] }: Props) {
@@ -22,6 +28,8 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
   const [hint, setHint] = useState<number | null>(null);
   const [hinting, setHinting] = useState(false);
   const [replayAt, setReplayAt] = useState<number | null>(null);
+  /** Animated replay: idle (at the end), playing, or paused part way. */
+  const [auto, setAuto] = useState<'idle' | 'playing' | 'paused'>('idle');
   // Bumped on undo / new game so a late computer reply is ignored.
   const gen = useRef(0);
 
@@ -58,6 +66,32 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
     savedGame.set(mode === 'computer' ? { kind: 'computer', level, human, moves } : { kind: 'local', moves });
   }, [moves, over]);
 
+  // Animated replay: one move per step until the end.
+  useEffect(() => {
+    if (auto !== 'playing') return;
+    const t = setTimeout(() => {
+      const next = (replayAt ?? moves.length) + 1;
+      if (next >= moves.length) {
+        setReplayAt(null);
+        setAuto('idle');
+      } else setReplayAt(next);
+    }, REPLAY_STEP_MS);
+    return () => clearTimeout(t);
+  }, [auto, replayAt]);
+
+  const toggleAuto = () => {
+    if (auto === 'playing') return setAuto('paused');
+    // From the end (or idle), start over from an empty board.
+    if (auto === 'idle' || replayAt === null) setReplayAt(0);
+    setAuto('playing');
+  };
+  /** Stepping by hand stops the animation where it is. */
+  const stepTo = (v: number) => {
+    if (auto === 'playing') setAuto('paused');
+    setReplayAt(v >= moves.length ? null : v);
+    if (v >= moves.length) setAuto('idle');
+  };
+
   const shown = replayAt === null ? moves : moves.slice(0, replayAt);
   const shownState = replayAt === null ? gs : gameState(shown);
   const canPlay = !over && !thinking && replayAt === null && (mode === 'local' || gs.turn === human);
@@ -86,6 +120,7 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
     setThinking(false);
     setHint(null);
     setReplayAt(null);
+    setAuto('idle');
     setMoves([]);
   };
 
@@ -135,8 +170,17 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
           <label for="replay">
             Replay: move {replayAt ?? moves.length} of {moves.length}
           </label>
-          <div class="row">
-            <button type="button" class="btn ghost" aria-label="Previous move" onClick={() => setReplayAt(Math.max(0, (replayAt ?? moves.length) - 1))}>
+          <div class="row replay-row">
+            <button
+              type="button"
+              class="btn ghost with-icon replay-auto"
+              aria-label={auto === 'playing' ? 'Pause replay' : auto === 'paused' ? 'Resume replay' : 'Replay from the start'}
+              onClick={toggleAuto}
+            >
+              {auto === 'playing' ? <PauseIcon /> : auto === 'paused' ? <PlayIcon /> : <ReplayIcon />}
+              {auto === 'playing' ? 'Pause' : auto === 'paused' ? 'Play' : 'Replay'}
+            </button>
+            <button type="button" class="btn ghost" aria-label="Previous move" onClick={() => stepTo(Math.max(0, (replayAt ?? moves.length) - 1))}>
               ◀
             </button>
             <input
@@ -145,15 +189,9 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
               min={0}
               max={moves.length}
               value={replayAt ?? moves.length}
-              onInput={(e) => {
-                const v = Number((e.target as HTMLInputElement).value);
-                setReplayAt(v === moves.length ? null : v);
-              }}
+              onInput={(e) => stepTo(Number((e.target as HTMLInputElement).value))}
             />
-            <button type="button" class="btn ghost" aria-label="Next move" onClick={() => {
-              const v = Math.min(moves.length, (replayAt ?? moves.length) + 1);
-              setReplayAt(v === moves.length ? null : v);
-            }}>
+            <button type="button" class="btn ghost" aria-label="Next move" onClick={() => stepTo(Math.min(moves.length, (replayAt ?? moves.length) + 1))}>
               ▶
             </button>
           </div>
