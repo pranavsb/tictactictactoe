@@ -1,7 +1,7 @@
 // Games on this device: against the computer, or pass and play.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
-import { BulbIcon, HomeIcon, PauseIcon, PlayAgainIcon, PlayIcon, ReplayIcon } from '../components/Icons';
+import { BulbIcon, HomeIcon, NewGameIcon, PauseIcon, PlayAgainIcon, PlayIcon, ReplayIcon, UndoIcon } from '../components/Icons';
 import { computerMove, gameState, hintMove, legalMoves } from '../engine';
 import { LEVELS, undoCount, type Level, type Side } from '../game';
 import { navigate } from '../router';
@@ -32,6 +32,8 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
   const [auto, setAuto] = useState<'idle' | 'playing' | 'paused'>('idle');
   // Bumped on undo / new game so a late computer reply is ignored.
   const gen = useRef(0);
+  /** One undo at a time: used up until the player makes a new move. */
+  const [undoUsed, setUndoUsed] = useState(false);
 
   const gs = useMemo(() => gameState(moves), [moves]);
   const over = gs.outcome !== 'ongoing';
@@ -97,10 +99,18 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
   const canPlay = !over && !thinking && replayAt === null && (mode === 'local' || gs.turn === human);
   const playable = useMemo(() => new Set(canPlay ? legalMoves(moves) : []), [canPlay, moves]);
 
-  const canUndo = mode === 'computer' && (level === 'easy' || level === 'medium') && !over && !thinking;
+  /** A move by the player (taps on the board); it makes Undo available again. */
+  const humanPlay = (mv: number) => {
+    setUndoUsed(false);
+    play(mv);
+  };
+
+  // Every computer level, one move back at a time. Not online: the server owns those games.
+  const canUndo = mode === 'computer' && !over;
   const undo = () => {
     const n = undoCount(moves, human);
-    if (!n) return;
+    if (!n || undoUsed) return;
+    setUndoUsed(true);
     gen.current++;
     setThinking(false);
     setHint(null);
@@ -121,6 +131,7 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
     setHint(null);
     setReplayAt(null);
     setAuto('idle');
+    setUndoUsed(false);
     setMoves([]);
   };
 
@@ -137,7 +148,7 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
       <p class={`status${over ? ' over' : ''}`} aria-live="polite">
         {status}
       </p>
-      <Board moves={shown} state={shownState} playable={playable} onPlay={play} hint={hint} />
+      <Board moves={shown} state={shownState} playable={playable} onPlay={humanPlay} hint={hint} />
       {!over ? (
         <div class="row controls">
           {mode === 'computer' && (
@@ -147,11 +158,18 @@ export function Play({ mode, level, human, initialMoves = [] }: Props) {
             </button>
           )}
           {canUndo && (
-            <button type="button" class="btn ghost" disabled={undoCount(moves, human) === 0} onClick={undo}>
+            <button
+              type="button"
+              class="btn ghost with-icon"
+              disabled={undoUsed || undoCount(moves, human) === 0}
+              onClick={undo}
+            >
+              <UndoIcon />
               Undo
             </button>
           )}
-          <button type="button" class="btn ghost" onClick={restart}>
+          <button type="button" class="btn ghost with-icon" onClick={restart}>
+            <NewGameIcon />
             New game
           </button>
         </div>

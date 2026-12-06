@@ -124,13 +124,17 @@ await item('Play as O vs Medium: computer moves first', async () => {
   await p.waitForFunction(() => document.querySelectorAll('.cell.mark-X').length === 1);
   await p.getByText('Your move (O)').waitFor();
 });
-await item('Hard replies in about 1 s; no Undo on Hard', async () => {
+await item('Hard replies in about 1 s; Undo goes back one move only', async () => {
   await p.goto(BASE + '/play/computer?level=hard&side=X');
   await tap(p, 40);
   const t = Date.now();
   await p.locator('.cell.mark-O').waitFor({ timeout: 10000 });
-  must(!(await p.getByRole('button', { name: 'Undo' }).count()), 'Undo shown on Hard');
-  return `${Date.now() - t} ms`;
+  const ms = Date.now() - t;
+  const undo = p.getByRole('button', { name: 'Undo' });
+  await undo.tap();
+  await p.waitForFunction(() => document.querySelectorAll('.cell.mark-X, .cell.mark-O').length === 0);
+  must(await undo.isDisabled(), 'second undo allowed');
+  return `${ms} ms`;
 });
 await item('Legend fetches its net and replies in about 3 s', async () => {
   await p.goto(BASE + '/play/computer?level=legend&side=X');

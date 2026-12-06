@@ -52,14 +52,29 @@ test('vs Easy: move, computer reply, undo, resume after refresh', async ({ page 
   expect(n).toBeGreaterThan(0);
   expect(n).toBeLessThanOrEqual(81);
 
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(marks(page)).toHaveCount(0);
+  // Two full turns, then one undo takes back only the last turn.
+  await playable(page).first().click();
+  await expect(marks(page)).toHaveCount(4);
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await undo.click();
+  await expect(marks(page)).toHaveCount(2);
+  await expect(undo).toBeDisabled(); // one undo at a time
 
   await playable(page).first().click();
-  await expect(marks(page)).toHaveCount(2);
+  await expect(marks(page)).toHaveCount(4);
+  await expect(undo).toBeEnabled(); // a new move makes it available again
   await page.goto('/');
   await page.getByRole('link', { name: 'Continue your game' }).click();
-  await expect(marks(page)).toHaveCount(2);
+  await expect(marks(page)).toHaveCount(4);
+});
+
+test('Undo works on Hard too, one move back', async ({ page }) => {
+  await open(page, '/play/computer?level=hard&side=X');
+  await page.locator('[data-mv="40"]').click();
+  await expect(marks(page)).toHaveCount(2, { timeout: 10000 });
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(marks(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
 
 test('Continue resumes the most recent game, including pass and play', async ({ page }) => {

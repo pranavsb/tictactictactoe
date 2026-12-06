@@ -1,7 +1,7 @@
 // Online games: lobby, play, rejoin countdown, rematch.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Board } from '../components/Board';
-import { HomeIcon, RematchIcon } from '../components/Icons';
+import { CheckIcon, HomeIcon, RematchIcon, ShareIcon, TrophyIcon } from '../components/Icons';
 import { gameState, legalMoves } from '../engine';
 import type { Side } from '../game';
 import { ERROR_TEXT, RoomSocket, type ServerMsg } from '../online';
@@ -144,7 +144,8 @@ export function Room({ initialCode }: { initialCode: string }) {
         <div class="lobby card">
           <p class="eyebrow">Room code</p>
           <p class="code">{v.code}</p>
-          <button type="button" class="btn wide" onClick={share}>
+          <button type="button" class="btn wide with-icon" onClick={share}>
+            {copied ? <CheckIcon /> : <ShareIcon />}
             {copied ? 'Link copied' : 'Share link'}
           </button>
           <p class="muted">Your friend opens the link, or types the code in Join with Code.</p>
@@ -160,10 +161,11 @@ export function Room({ initialCode }: { initialCode: string }) {
               </p>
               <button
                 type="button"
-                class="btn"
+                class="btn with-icon"
                 disabled={left > 0}
                 onClick={() => v.code && sock.current?.send({ action: 'claimForfeit', code: v.code })}
               >
+                <TrophyIcon />
                 Claim the win
               </button>
             </div>
