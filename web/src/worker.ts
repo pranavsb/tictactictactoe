@@ -96,12 +96,6 @@ async function think(req: WorkerRequest): Promise<number> {
 
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   await ready;
-  const started = performance.now();
   const mv = await think(e.data);
-  // Quick levels wait a moment so the reply doesn't feel instant.
-  const wait = e.data.ms - (performance.now() - started);
-  if (wait > 0 && (e.data.level === 'easy' || e.data.level === 'medium')) {
-    await new Promise((r) => setTimeout(r, wait));
-  }
   (self as unknown as Worker).postMessage({ id: e.data.id, mv } satisfies WorkerReply);
 };
